@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steady">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#14181d">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Steady</title>
+<style>
+:root{
+  --bg:#14181d; --card:#1d232a; --card2:#252c35; --line:#2e3640;
+  --ink:#ece7de; --muted:#9aa3ad; --accent:#d9a55b; --accent-ink:#1b140a;
+  --err:#e07a6b; --ok:#7fb48a; --blue:#7fa7c9;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:84px;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.screen{max-width:560px;margin:0 auto;padding:16px 16px 24px}
+h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.3px}
+h2{font-size:21px;margin:18px 0 8px}
+h3{font-size:17px;margin:14px 0 6px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.tiny{font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.card.accent{border-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.spread{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{background:transparent;color:var(--err);border-color:var(--err)}
+.btn.ghost{background:transparent}
+.btn.block{display:flex;width:100%}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:15px;border-radius:11px}
+.btn:disabled{opacity:.45}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;width:100%}
+.tile b{font-size:16px}
+.tile .ic{font-size:22px;color:var(--accent)}
+.tile .muted{font-size:13px;line-height:1.3}
+.back{background:none;border:none;color:var(--accent);font-size:17px;padding:8px 0;cursor:pointer;min-height:44px}
+.topbar{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;border:1px solid var(--line);background:var(--card)}
+.help-pill{background:transparent;border:1px solid var(--err);color:var(--err);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+textarea,input[type=text],input[type=password],select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font-size:17px}
+textarea{min-height:110px;resize:vertical}
+label.lbl{display:block;font-weight:600;margin:14px 0 6px}
+.hint{font-size:14px;color:var(--muted);margin:-2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 12px;font-size:15px;cursor:pointer;min-height:38px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.chip.star.on{background:var(--blue);border-color:var(--blue);color:#0c1620}
+.group-name{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 0 6px}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.list-item{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;width:100%;text-align:left}
+.list-item .num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card2);font-size:14px;flex:none}
+.list-item.done .num{background:var(--ok);color:#0e1a10}
+.list-item .grow{flex:1;min-width:0}
+.body p{margin:0 0 14px}
+.body ul{margin:0 0 14px;padding-left:22px}
+.body li{margin:4px 0}
+.callout{border-left:3px solid var(--accent);padding:10px 14px;background:var(--card2);border-radius:0 12px 12px 0;margin:14px 0}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.scale button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:700;font-size:18px;cursor:pointer}
+.scale-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}
+.entry .meta{font-size:13px;color:var(--muted);margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap}
+.entry .txt{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.tag.c{border-color:var(--blue);color:var(--blue)}
+.script{background:var(--card2);border-radius:12px;padding:14px;white-space:pre-wrap;font-size:17px;line-height:1.5}
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(20,24,29,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px 10px;z-index:20;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabbar button{flex:1;background:none;border:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:50px;cursor:pointer}
+.tabbar button .ti{font-size:20px;line-height:24px}
+.tabbar button.on{color:var(--accent)}
+/* breathe */
+.breath-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.circle{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8bd78,#b98336);transform:scale(.55);transition:transform 4s ease-in-out;box-shadow:0 0 60px rgba(217,165,91,.25)}
+.breath-label{font-size:24px;font-weight:700;margin-top:24px;min-height:34px}
+.big-timer{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:20px 0}
+/* chat */
+.msgs{display:flex;flex-direction:column;gap:10px;margin:10px 0 16px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.45}
+.msg.u{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.chatbar{display:flex;gap:8px;align-items:flex-end}
+.chatbar textarea{min-height:52px;max-height:160px}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.sheet-bg.show{opacity:1}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px 28px;max-height:88vh;overflow:auto;transform:translateY(30px);transition:transform .2s}
+.sheet-bg.show .sheet{transform:none}
+.sheet h3{margin:0 0 10px;font-size:20px}
+.sheet .acts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.ver{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+details summary{font-weight:600;cursor:pointer;min-height:28px}
+.score-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.score-row .name{width:46%;font-size:15px}
+.score-row .bar{flex:1}
+.needs-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.needs-row:last-child{border-bottom:none}
+.dots{display:flex;gap:5px;flex:none}
+.dots button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:13px;cursor:pointer;padding:0}
+.dots button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.starbtn{background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;width:34px;height:34px;padding:0;flex:none}
+.starbtn.on{color:var(--blue)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:50px;margin:8px 0}
+.spark i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<section class="screen hidden" id="setup">
+  <div style="text-align:center;margin-top:28px"><img src="icon.png" width="72" height="72" style="border-radius:16px" alt=""></div>
+  <h1 style="text-align:center">Welcome to Steady</h1>
+  <p class="muted" style="text-align:center">First, lock it down. Everything you write will be encrypted on this phone with a passcode only you know.</p>
+  <p class="small muted hidden" id="setupMigrate" style="text-align:center">Your existing entries will be encrypted too.</p>
+  <label class="lbl">Choose a passcode</label>
+  <p class="hint">At least 6 characters. Longer is stronger; a short phrase is best. You'll mostly use Face ID.</p>
+  <input type="password" id="setPass" autocomplete="new-password">
+  <label class="lbl">Again</label>
+  <input type="password" id="setPass2" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSetup()">
+  <p class="small" id="setErr" style="color:var(--err);min-height:20px;margin-top:8px"></p>
+  <button class="btn primary block" id="setBtn" onclick="doSetup()">Set passcode</button>
+  <p class="small muted" style="margin-top:14px">There's no "forgot passcode." If you lose it and Face ID is off, the only option is to erase and start over.</p>
+</section>
+
+<!-- LOCK -->
+<section class="screen hidden" id="lock">
+  <div style="text-align:center;margin-top:48px"><img src="icon.png" width="72" height="72" style="border-radius:16px" alt=""></div>
+  <h1 style="text-align:center">Steady is locked</h1>
+  <button class="btn primary block hidden" id="lockFace" style="margin-top:22px" onclick="tryFace()">Unlock with Face ID</button>
+  <label class="lbl">Passcode</label>
+  <input type="password" id="lockPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryPass()">
+  <p class="small" id="lockErr" style="color:var(--err);min-height:20px;margin-top:8px"></p>
+  <button class="btn block" id="lockBtn" onclick="tryPass()">Unlock</button>
+  <div style="text-align:center;margin-top:28px"><button class="help-pill" onclick="showHelp()">Need help now?</button></div>
+</section>
+
+<!-- HOME -->
+<section class="screen" id="home">
+  <div class="topbar">
+    <div class="muted small" id="homeDate"></div>
+    <button class="help-pill" onclick="showHelp()">Need help now?</button>
+  </div>
+  <h1 id="greet">Steady</h1>
+  <p class="muted" id="homeSub">A few minutes a day to become the man you want to be.</p>
+
+  <div class="card accent" id="todayCard"></div>
+
+  <div class="grid2">
+    <button class="tile" onclick="openCheckin()"><span class="ic">◎</span><b>Check in</b><span class="muted">How are you, really?</span></button>
+    <button class="tile" onclick="newEntry()"><span class="ic">✎</span><b>Journal</b><span class="muted">Get it out of your head</span></button>
+    <button class="tile" onclick="go('heated')" style="border-color:#5a3a33"><span class="ic" style="color:var(--err)">▲</span><b>Heated?</b><span class="muted">Timeout, rules, breathe</span></button>
+    <button class="tile" onclick="go('chat')"><span class="ic">◇</span><b>Talk it through</b><span class="muted">Think out loud with a coach</span></button>
+  </div>
+
+  <div class="card" id="valuesCard"></div>
+  <div class="ver">Steady · v<span class="appver"></span></div>
+</section>
+
+<!-- ASSESSMENT -->
+<section class="screen hidden" id="assess">
+  <div class="topbar"><button class="back" data-go="home">‹ Back</button><span class="muted small" id="aProg"></span></div>
+  <div id="aBody"></div>
+</section>
+
+<!-- LEARN -->
+<section class="screen hidden" id="learn">
+  <h1>Learn</h1>
+  <p class="muted">Short sessions, about 5 minutes each. Ordered by your plan.</p>
+  <div id="seriesList"></div>
+  <button class="btn block ghost" style="margin-top:12px" onclick="startAssess()">Retake the assessment</button>
+</section>
+
+<!-- SERIES -->
+<section class="screen hidden" id="series">
+  <div class="topbar"><button class="back" data-go="learn">‹ Learn</button></div>
+  <div id="seriesBody"></div>
+</section>
+
+<!-- SESSION -->
+<section class="screen hidden" id="session">
+  <div class="topbar"><button class="back" id="sessBack">‹ Back</button><span class="muted small" id="sessProg"></span></div>
+  <div id="sessBody"></div>
+</section>
+
+<!-- TOOLS -->
+<section class="screen hidden" id="tools">
+  <h1>Tools</h1>
+  <p class="muted">For the moment you're in.</p>
+  <h3>In the moment</h3>
+  <div class="grid2">
+    <button class="tile" onclick="go('heated')"><span class="ic" style="color:var(--err)">▲</span><b>Heated?</b><span class="muted">Timeout & fair-fight card</span></button>
+    <button class="tile" onclick="openBreathe()"><span class="ic">○</span><b>Breathe</b><span class="muted">Calm your body in 2 min</span></button>
+    <button class="tile" onclick="openSit()"><span class="ic">⊙</span><b>Sit with it</b><span class="muted">5–10 min feeling practice</span></button>
+    <button class="tile" onclick="openCheckin()"><span class="ic">◎</span><b>Check in</b><span class="muted">Mood, energy, feelings</span></button>
+  </div>
+  <h3>Conversations</h3>
+  <div class="grid2">
+    <button class="tile" onclick="openPrep()"><span class="ic">✉</span><b>Talk prep</b><span class="muted">Turn a complaint into a request</span></button>
+    <button class="tile" onclick="openRepair()"><span class="ic">✚</span><b>Repair</b><span class="muted">Build a real apology</span></button>
+    <button class="tile" onclick="go('chat')"><span class="ic">◇</span><b>Talk it through</b><span class="muted">AI coach (optional)</span></button>
+    <button class="tile" onclick="go('saved')"><span class="ic">≡</span><b>Saved scripts</b><span class="muted">Your preps & repairs</span></button>
+  </div>
+  <h3>Who you are</h3>
+  <div class="grid2">
+    <button class="tile" onclick="openValues()"><span class="ic">★</span><b>Values & virtues</b><span class="muted">The man you want to be</span></button>
+    <button class="tile" onclick="openNeeds()"><span class="ic">●</span><b>Needs</b><span class="muted">What you need, how met</span></button>
+  </div>
+</section>
+
+<!-- HEATED -->
+<section class="screen hidden" id="heated">
+  <div class="topbar"><button class="back" data-go="home">‹ Back</button></div>
+  <h1>Heated?</h1>
+  <p class="muted">Nothing good gets decided in the red zone.</p>
+  <button class="btn primary block" onclick="openBreathe()">1 · Breathe first (2 min)</button>
+  <div class="card">
+    <h3 style="margin-top:0">2 · If you need a timeout, say:</h3>
+    <div class="script" id="timeoutScript"></div>
+    <button class="btn sm ghost" style="margin-top:10px" onclick="editTimeout()">Edit my version</button>
+    <p class="small muted" style="margin-top:10px">Take at least 20 minutes. Calm your body, don't rehearse your case. Come back when you said you would.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Starting to shut down?</h3>
+    <div class="script">"I'm starting to shut down. It's not that I don't care. Can I have a few minutes?"</div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">3 · Listen first</h3>
+    <div class="body">
+      <ul>
+        <li>"I hear you saying ___. Did I get that?"</li>
+        <li>"Is there more about that?"</li>
+        <li>"That makes sense. I can see why you'd feel ___."</li>
+        <li>"What would be helpful next time?"</li>
+      </ul>
+      <p class="small muted">Grab paper and write down the feelings and requests you hear.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">4 · Then speak</h3>
+    <div class="script">"When ___ happens, I feel ___. What I need is ___. Would you be willing to ___?"</div>
+  </div>
+  <details>
+    <summary>Fair-fight rules</summary>
+    <div class="body small" style="margin-top:10px"><ul>
+      <li>No threats, labels or name-calling.</li>
+      <li>No "always" or "never."</li>
+      <li>One topic. Save the rest for later.</li>
+      <li>Don't dump the whole sack of old resentments.</li>
+      <li>No interrupting. Repeat back before you respond.</li>
+      <li>"I feel angry," not "You make me angry."</li>
+      <li>Stay in the present, not the past.</li>
+      <li>No pointing fingers or lecturing.</li>
+      <li>Keep it to 15–20 minutes unless it's going well. Set a time to continue within 24 hours.</li>
+      <li>Don't walk out without agreeing on when you'll come back.</li>
+      <li>What's the real issue under this one?</li>
+      <li>Solve the problem, don't win. Same team.</li>
+    </ul></div>
+  </details>
+</section>
+
+<!-- BREATHE -->
+<section class="screen hidden" id="breathe">
+  <div class="topbar"><button class="back" id="breatheBack">‹ Back</button></div>
+  <h1>Breathe</h1>
+  <div class="chips" id="breathModes"></div>
+  <div class="breath-wrap">
+    <div class="circle" id="circle"></div>
+    <div class="breath-label" id="breathLabel">Tap start</div>
+    <div class="muted small" id="breathRounds"></div>
+  </div>
+  <button class="btn primary block" id="breathBtn" onclick="toggleBreath()">Start</button>
+  <p class="small muted" style="margin-top:14px">A longer exhale slows your heart rate. Then name it: "I feel ___, and under that I feel ___."</p>
+</section>
+
+<!-- SIT WITH IT -->
+<section class="screen hidden" id="sit">
+  <div class="topbar"><button class="back" data-go="tools">‹ Tools</button></div>
+  <h1>Sit with it</h1>
+  <p class="muted">Phone face up, eyes closed or soft. Think of something that stirs a feeling. Let it come. Notice where it sits in your body. Don't fix it, don't distract. Watch it rise and fade.</p>
+  <div class="chips" id="sitDurs"></div>
+  <div class="big-timer" id="sitTimer">5:00</div>
+  <button class="btn primary block" id="sitBtn" onclick="toggleSit()">Start</button>
+  <div class="card hidden" id="sitDone">
+    <h3 style="margin-top:0">Nice work staying with it.</h3>
+    <p>What did you feel, and where?</p>
+    <button class="btn block" onclick="newEntry('Sit with it: what I felt, and where in my body…')">Write it down</button>
+  </div>
+</section>
+
+<!-- CHECK IN -->
+<section class="screen hidden" id="checkin">
+  <div class="topbar"><button class="back" data-go="home">‹ Back</button></div>
+  <h1>Check in</h1>
+  <label class="lbl">Mood <span class="muted" id="moodVal">5</span>/10</label>
+  <input type="range" min="1" max="10" value="5" id="mood" oninput="$('#moodVal').textContent=this.value">
+  <label class="lbl">Energy <span class="muted" id="enVal">5</span>/10</label>
+  <input type="range" min="1" max="10" value="5" id="energy" oninput="$('#enVal').textContent=this.value">
+  <label class="lbl">What are you feeling?</label>
+  <p class="hint">Pick as many as fit. Be specific.</p>
+  <div id="ciFeel"></div>
+  <label class="lbl">Anything to add? <span class="muted small">(optional)</span></label>
+  <textarea id="ciNote" placeholder="What's going on…" style="min-height:80px"></textarea>
+  <button class="btn primary block" style="margin-top:16px" onclick="saveCheckin()">Save check-in</button>
+  <h2>History</h2>
+  <div id="ciHist"></div>
+</section>
+
+<!-- JOURNAL -->
+<section class="screen hidden" id="journal">
+  <div class="row spread"><h1>Journal</h1><button class="btn primary sm" onclick="newEntry()">+ New</button></div>
+  <div class="chips" id="jFilter" style="margin:8px 0"></div>
+  <div id="jList"></div>
+</section>
+
+<!-- ENTRY EDIT -->
+<section class="screen hidden" id="entry">
+  <div class="topbar"><button class="back" id="entryBack">‹ Journal</button><button class="btn sm primary" onclick="saveEntry()">Save</button></div>
+  <div class="card" style="margin-top:4px">
+    <div class="row spread"><span class="small muted">Prompt</span><button class="btn sm ghost" onclick="nextPrompt()">Another ›</button></div>
+    <div id="ePrompt" style="margin-top:6px;font-weight:600"></div>
+  </div>
+  <textarea id="eText" style="min-height:220px" placeholder="Write, or tap the mic on your keyboard to talk…"></textarea>
+  <label class="lbl">Feelings in this entry</label>
+  <div id="eFeel"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="chip" id="eCouns" onclick="this.classList.toggle('on')">For counseling</button>
+  </div>
+  <div id="eThinkBox"></div>
+  <div class="row wrap" style="margin-top:16px;gap:10px">
+    <button class="btn" onclick="checkThinking()">Check my thinking</button>
+    <button class="btn danger" id="eDel" onclick="deleteEntry()">Delete</button>
+  </div>
+</section>
+
+<!-- THINKING CHECK -->
+<section class="screen hidden" id="think">
+  <div class="topbar"><button class="back" onclick="go('entry')">‹ Entry</button></div>
+  <h1>Check my thinking</h1>
+  <p class="muted">Read your entry. Tap any thinking errors you spot. Your feelings aren't wrong; the story might be bigger than the situation.</p>
+  <div class="script small" id="tEntry" style="max-height:180px;overflow:auto"></div>
+  <div id="tList" style="margin-top:10px"></div>
+  <label class="lbl">Balanced rewrite</label>
+  <p class="hint">Still true to how you feel, just more accurate. Look for the grain of truth too.</p>
+  <textarea id="tRewrite"></textarea>
+  <button class="btn primary block" style="margin-top:14px" onclick="saveThinking()">Save to entry</button>
+</section>
+
+<!-- TALK PREP -->
+<section class="screen hidden" id="prep">
+  <div class="topbar"><button class="back" data-go="tools">‹ Tools</button></div>
+  <h1>Talk prep</h1>
+  <p class="muted">Write it out before you say it. Calm, specific, one topic.</p>
+  <label class="lbl">What happened?</label>
+  <p class="hint">A specific behavior, not a personality. No "always" or "never."</p>
+  <textarea id="pWhat" style="min-height:70px" placeholder="When the plan changed last minute on Saturday…"></textarea>
+  <label class="lbl">I feel…</label>
+  <div id="pFeel"></div>
+  <label class="lbl">What's the real issue underneath? <span class="muted small">(optional)</span></label>
+  <textarea id="pUnder" style="min-height:60px" placeholder="What does this remind me of? What's the bigger thing?"></textarea>
+  <label class="lbl">What I need</label>
+  <div class="chips" id="pNeeds"></div>
+  <label class="lbl">My request</label>
+  <p class="hint">Specific, doable, positive, time-limited. "Could we try ___ for two weeks?"</p>
+  <textarea id="pAsk" style="min-height:70px"></textarea>
+  <label class="lbl">What I can own or offer</label>
+  <textarea id="pOwn" style="min-height:60px" placeholder="My part in this… What I'm willing to do…"></textarea>
+  <button class="btn primary block" style="margin-top:16px" onclick="buildPrep()">Build my script</button>
+  <div id="pOut"></div>
+</section>
+
+<!-- REPAIR -->
+<section class="screen hidden" id="repair">
+  <div class="topbar"><button class="back" data-go="tools">‹ Tools</button></div>
+  <h1>Repair</h1>
+  <p class="muted">Specific, owns the impact, no "but," and a change.</p>
+  <label class="lbl">What I did</label>
+  <textarea id="rDid" style="min-height:60px" placeholder="I raised my voice when…"></textarea>
+  <label class="lbl">How it likely made her feel</label>
+  <div id="rFeel"></div>
+  <label class="lbl">What I'll do differently</label>
+  <textarea id="rChange" style="min-height:60px" placeholder="Next time I'll…"></textarea>
+  <button class="btn primary block" style="margin-top:16px" onclick="buildRepair()">Build my repair</button>
+  <div id="rOut"></div>
+  <details>
+    <summary>Phrases that land</summary>
+    <div class="body small" style="margin-top:8px"><ul>
+      <li>"I'm sorry I made you feel alone in that."</li>
+      <li>"You made a good point about ___."</li>
+      <li>"I wish I could go back and do it differently."</li>
+      <li>"Tell me more. I want to understand."</li>
+      <li>"What can I do to make it better?"</li>
+      <li>"I did it again. I'm sorry. I'm working on it."</li>
+      <li>"I felt attacked and attacked back. That doesn't get us anywhere."</li>
+      <li>"I've been brushing this off. I should have listened sooner."</li>
+      <li>"We're a good team. We'll figure this out."</li>
+    </ul></div>
+  </details>
+  <details>
+    <summary>Phrases that backfire</summary>
+    <div class="body small" style="margin-top:8px"><ul>
+      <li>"I'm sorry you feel that way."</li>
+      <li>"Sorry this has been hard." (Feels distant.)</li>
+      <li>"I'm sorry, but…"</li>
+      <li>Apologizing, then telling your side right away.</li>
+    </ul></div>
+  </details>
+</section>
+
+<!-- SAVED -->
+<section class="screen hidden" id="saved">
+  <div class="topbar"><button class="back" data-go="tools">‹ Tools</button></div>
+  <h1>Saved scripts</h1>
+  <div id="savedList"></div>
+</section>
+
+<!-- VALUES -->
+<section class="screen hidden" id="values">
+  <div class="topbar"><button class="back" data-go="tools">‹ Tools</button></div>
+  <h1>Values & virtues</h1>
+  <h3>My top 5 values</h3>
+  <p class="hint">What matters most. A direction, not a finish line.</p>
+  <div class="chips" id="vVals"></div>
+  <h3>Virtues I'm building</h3>
+  <p class="hint">Pick up to 3. Tap one again to make it your virtue of the month (blue).</p>
+  <div class="chips" id="vVirt"></div>
+  <h3>The eulogy test</h3>
+  <p class="hint">One sentence each. What would you want them to say about you someday?</p>
+  <label class="lbl">My wife</label><textarea id="euW" style="min-height:60px"></textarea>
+  <label class="lbl">My kids</label><textarea id="euK" style="min-height:60px"></textarea>
+  <label class="lbl">A close friend</label><textarea id="euF" style="min-height:60px"></textarea>
+  <button class="btn primary block" style="margin-top:14px" onclick="saveValues()">Save</button>
+</section>
+
+<!-- NEEDS -->
+<section class="screen hidden" id="needs">
+  <div class="topbar"><button class="back" data-go="tools">‹ Tools</button></div>
+  <h1>Needs</h1>
+  <p class="muted">How met does each feel right now? 1 = not at all, 5 = fully. Star your top three.</p>
+  <div class="card" id="needsList" style="padding:4px 14px"></div>
+  <label class="lbl">Notes / requests to bring up</label>
+  <textarea id="needsNote"></textarea>
+  <button class="btn primary block" style="margin-top:14px" onclick="saveNeedsNote()">Save</button>
+</section>
+
+<!-- CHAT -->
+<section class="screen hidden" id="chat">
+  <div class="topbar"><button class="back" data-go="home">‹ Back</button><button class="btn sm ghost" onclick="chatMenu()">•••</button></div>
+  <h1>Talk it through</h1>
+  <div id="chatSetup" class="card hidden">
+    <p>This screen uses Claude through your own Anthropic API key. Without one, the rest of the app works fine.</p>
+    <p class="small muted">The key is saved only on this phone. What you type here is sent to Anthropic to get a reply; nothing else in the app is sent unless you turn on "share my values & needs."</p>
+    <label class="lbl">Anthropic API key</label>
+    <input type="password" id="keyIn" placeholder="sk-ant-..." autocomplete="off">
+    <button class="btn primary block" style="margin-top:12px" onclick="saveKey()">Save key</button>
+  </div>
+  <div id="chatMain" class="hidden">
+    <p class="small muted">A coach to think out loud with. Not a therapist, and not for emergencies.</p>
+    <div class="msgs" id="msgs"></div>
+    <div class="chatbar">
+      <textarea id="chatIn" placeholder="What's on your mind?"></textarea>
+      <button class="btn primary" id="chatSend" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+</section>
+
+<!-- MORE -->
+<section class="screen hidden" id="more">
+  <h1>More</h1>
+  <div class="card">
+    <h3 style="margin-top:0">Your privacy</h3>
+    <p class="small">Everything you write stays on this phone, encrypted with your passcode. No accounts, no tracking. The only thing that ever leaves is what you type on the Talk it through screen.</p>
+    <p class="small muted">Because it lives only here, export a backup now and then. If Safari's website data is cleared, entries are gone.</p>
+  </div>
+  <div class="card" id="secBox"></div>
+  <button class="btn block" onclick="exportData()">Export my data (backup)</button>
+  <button class="btn block" style="margin-top:10px" onclick="$('#importFile').click()">Import a backup</button>
+  <input type="file" id="importFile" accept="application/json,.json" class="hidden" onchange="importData(this)">
+  <button class="btn block" style="margin-top:10px" onclick="startAssess()">Retake the assessment</button>
+  <button class="btn block" style="margin-top:10px" onclick="go('chat');showKeySetup(true)">Talk it through: API key</button>
+  <button class="btn block" style="margin-top:10px" onclick="showHelp()">Need help now?</button>
+  <button class="btn danger block" style="margin-top:24px" onclick="deleteAll()">Delete everything</button>
+  <div class="card" style="margin-top:20px">
+    <p class="small muted" style="margin:0">Steady is a self-help companion built on common counseling tools (CBT, emotion-focused work, and research on couples). It isn't therapy and doesn't diagnose anything. It works best alongside a counselor, not instead of one.</p>
+  </div>
+  <div class="ver">Steady · v<span class="appver"></span></div>
+</section>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="home"><span class="ti">⌂</span>Home</button>
+  <button data-tab="learn"><span class="ti">▤</span>Learn</button>
+  <button data-tab="tools"><span class="ti">◇</span>Tools</button>
+  <button data-tab="journal"><span class="ti">✎</span>Journal</button>
+  <button data-tab="more"><span class="ti">⋯</span>More</button>
+</nav>
+
+<script>
+// ===== Steady content: series, sessions, assessment, word lists =====
+// Session body format: paragraphs separated by blank lines; lines starting "- " are bullets;
+// "**text**" is bold.
+
+const SERIES = [
+{
+  id: 'feel', title: 'Know What You Feel', icon: '✦',
+  blurb: 'Name it to tame it. Build the vocabulary most men were never taught.',
+  sessions: [
+  { id: 'feel1', title: 'Why feelings matter for a guy who solves problems',
+    body: `Most men are taught one of two things to do with a feeling: push it down or act it out. Neither works for long. Pushed-down feelings leak out as irritability, distance, or a sudden blow-up. Acted-out feelings damage the people closest to you.
+
+There's a third option: **notice it, name it, and let it run its course.** Research on emotion labeling shows that simply putting a feeling into words turns down the alarm center of the brain. You don't have to fix the feeling. You have to name it.
+
+A feeling, left alone, usually peaks and fades in a few minutes. It's the fighting, avoiding and distracting that keeps it going for hours.
+
+This is a skill, not a personality trait. Like a new lift at the gym, it feels awkward before it feels natural.`,
+    reflect: 'What do you usually do when a strong feeling shows up — push it down, act it out, or distract (phone, games, work)?',
+    tryIt: 'Three times today, stop and finish this sentence: "Right now I feel ___." Use a word other than "fine," "good," "stressed," or "tired."' },
+  { id: 'feel2', title: 'Hard feelings vs. soft feelings',
+    body: `Anger, frustration and annoyance are the "hard" feelings. They feel strong and they're socially allowed for men. But they're usually standing guard over something softer.
+
+Underneath anger you'll often find:
+- **Hurt** — "I feel unappreciated."
+- **Fear** — "I'm afraid I'm losing her," "I'm afraid I'm failing."
+- **Shame** — "I feel like I'm never good enough."
+- **Loneliness** — "I feel like we're running parallel."
+
+The soft feeling is the real message. When you lead with the hard feeling, people defend themselves. When you lead with the soft one, people tend to lean in.
+
+Saying "I feel hurt and kind of invisible" takes more guts than yelling. It's also far more likely to get you what you actually want.`,
+    reflect: 'Think of the last time you were angry. If you peel the anger back, what softer feeling was underneath?',
+    tryIt: 'Next time you notice anger, ask yourself one question before you speak: "What\'s under this?"' },
+  { id: 'feel3', title: 'Where it lives in your body',
+    body: `Many men find feelings easier to notice in the body than in the head. Before you have a word for it, your body already knows.
+
+Common signals:
+- Tight jaw, clenched fists, heat in the face — often anger
+- Tight chest, shallow breathing — often anxiety or fear
+- Heavy limbs, sinking stomach — often sadness or disappointment
+- Urge to grab your phone — often boredom, discomfort, or avoidance
+
+When your heart rate climbs above about 100 beats per minute in a conflict, researchers call it **flooding**. Your thinking brain goes partly offline. That's not weakness — it's biology. It's also why arguments go sideways.
+
+Your Apple Watch can be a useful gauge here. If your heart rate is spiking in a hard conversation, that's data.`,
+    reflect: 'Where in your body do you feel stress first?',
+    tryIt: 'Do a 60-second body scan: head, jaw, shoulders, chest, stomach, hands. Name one sensation in each.' },
+  { id: 'feel4', title: 'Sitting with it (the 5-minute practice)',
+    body: `This is one of the most useful exercises there is, and one of the least comfortable.
+
+Once a day, for 5–10 minutes:
+- Sit somewhere quiet. Phone in another room.
+- Think of something that stirs a feeling — a recent argument, a worry, something you're proud of, a memory of your dad.
+- Let the feeling come. Don't analyze it, fix it, or distract from it.
+- Notice where it sits in your body. Name it.
+- Watch it rise, peak, and start to fade.
+
+You'll want to bail. That urge is the exact thing you're training. Every time you stay, your tolerance grows and the feeling loses a little of its grip.
+
+A side effect men often report: they start to feel the good stuff more too. Numbing doesn't pick and choose.`,
+    reflect: 'What is the feeling you most avoid feeling?',
+    tryIt: 'Do the practice once today. Use the timer in the Tools tab ("Sit with it").' },
+  { id: 'feel5', title: 'Saying it out loud',
+    body: `Naming a feeling to yourself is step one. Saying it to someone else is step two — and it's where connection comes from.
+
+Your inner world is invisible to the people around you. If you don't share it, they fill in the blanks, and they usually guess worse than reality. "He's quiet" becomes "He doesn't care."
+
+Start small and specific:
+- "I'm drained today. How was it to be you today?"
+- "I felt really proud when the kids ___."
+- "I'm feeling a little defensive right now. Give me a second."
+- "Honestly, I'm worried about ___."
+
+You don't need a solution attached. "This is what's going on for me" is a complete sentence.`,
+    reflect: 'Who in your life hears what you actually feel? Who would you like to?',
+    tryIt: 'Share one honest feeling with your wife or a friend today, with no fix attached.' }
+  ]
+},
+{
+  id: 'anger', title: 'Anger & Staying in the Room', icon: '▲',
+  blurb: 'Stop the escalation, stop the shutdown, and stay present when it gets hard.',
+  sessions: [
+  { id: 'anger1', title: 'The take-it, take-it, blow-up cycle',
+    body: `A very common pattern for men: you swallow it, swallow it, swallow it — then you explode. Afterward you feel guilty, so you swallow even more. The cycle repeats.
+
+The explosion isn't really the problem. It's the end of a long fuse that started with unspoken needs and unsaid feelings.
+
+Two ways out:
+- **Speak up earlier**, when the issue is small and you're calm. A complaint at a 3/10 is a conversation. At a 9/10 it's a fight.
+- **Catch the climb.** Learn your own warning signs so you can step out before you're flooded.
+
+Anger is not bad. It's information that something matters to you or a line was crossed. The goal is to use the information — not to let it drive.`,
+    reflect: 'What are you currently "taking and taking" without saying anything?',
+    tryIt: 'Write down one thing that has been bugging you that you haven\'t said. Use Talk Prep to turn it into a calm request.' },
+  { id: 'anger2', title: 'Your early warning signs',
+    body: `By the time you notice you're angry, you're usually already at a 7. The skill is noticing at a 3 or 4.
+
+Think in three zones:
+- **Green (0–3):** Calm. You can listen and think.
+- **Yellow (4–6):** Jaw tightening, voice getting sharper, building a case in your head, words like "always" and "never" showing up.
+- **Red (7–10):** Flooded. Heart pounding, tunnel vision, saying things to win or to hurt, or going completely silent.
+
+Nothing good gets decided in the red zone. Yellow is where you act: slow down, breathe, name what you feel, or call a timeout.`,
+    reflect: 'What are your personal yellow-zone signs? Be specific: thoughts, body, words.',
+    tryIt: 'Write your yellow-zone signs in the Journal so you can recognize them faster.' },
+  { id: 'anger3', title: 'The timeout done right',
+    body: `A good timeout is one of the best tools there is. A bad one feels like abandonment.
+
+**Bad timeout:** walking out, slamming a door, going silent, sleeping at the office.
+
+**Good timeout:**
+- Say it calmly: "I want to have this conversation. I need 20 minutes to calm down. I'm not going anywhere. We'll come back to this."
+- Agree on a time to come back — within the hour, and no later than 24 hours.
+- Use the time to calm your body, not to rehearse your case. Walk, breathe, shower, stretch.
+- Come back when you said you would. This is what builds trust.
+
+It takes about 20 minutes for your body to come down from flooding. Shorter than that and you'll pick right back up where you left off.`,
+    reflect: 'How do your timeouts usually go? What would make them feel safer to her?',
+    tryIt: 'Open the "Heated?" card on the home screen and read the timeout script out loud once so it feels natural when you need it.' },
+  { id: 'anger4', title: 'Stonewalling: the silent version',
+    body: `Not all anger is loud. Going quiet, checking out, giving one-word answers, or "I'm fine" — that's called stonewalling, and research on couples shows it's one of the strongest predictors of trouble.
+
+Men stonewall more often than women, usually because they're flooded and trying not to make it worse. The intention is good. The effect is that your partner feels shut out and turns up the volume to reach you, which floods you more.
+
+The fix isn't forcing yourself to keep talking while flooded. It's:
+- Telling her what's happening: "I'm starting to shut down. It's not that I don't care."
+- Taking a real timeout (last session).
+- Coming back and re-engaging.
+
+The goal is to stay connected even when you need a pause.`,
+    reflect: 'When do you go quiet? What are you protecting yourself from in that moment?',
+    tryIt: 'Practice the line: "I\'m starting to shut down. I care about this. Can I have a few minutes?"' },
+  { id: 'anger5', title: 'Calming the body fast',
+    body: `When you're flooded, you can't think your way out. You have to work through the body first.
+
+Three tools that work in under two minutes:
+- **Long exhale breathing:** In for 4, out for 6–8. A longer exhale slows your heart rate. Do 6 rounds.
+- **Physiological sigh:** Two quick inhales through the nose, one long exhale through the mouth. Repeat 3 times.
+- **Move:** A brisk walk, 20 push-ups, or squats burns off the adrenaline your body just dumped.
+
+Then name it: "I'm angry, and under that I feel ___."
+
+The breathing timer in Tools does the counting for you.`,
+    reflect: 'What has actually helped you cool down in the past? What made it worse?',
+    tryIt: 'Do 6 rounds of long-exhale breathing right now, even though you\'re calm. Practice when calm so it\'s there when you\'re not.' },
+  { id: 'anger6', title: 'Fighting fair',
+    body: `Conflict is normal. Every couple fights. What matters is how.
+
+The core rules:
+- No threats, name-calling, or labels ("You're so selfish").
+- No "always" or "never."
+- One topic at a time. Save the rest.
+- No dumping the whole sack of old resentments at once.
+- Repeat back what you heard before you respond.
+- "I feel angry," not "You make me angry."
+- Keep it to 15–20 minutes unless you're making progress.
+- Attack the problem, not each other. You're on the same team.
+- Know what you're really fighting about. Is it the dishes, or feeling unappreciated?
+
+These are on the "Heated?" card so you can pull them up mid-argument.`,
+    reflect: 'Which of these rules do you break most often? Which does it feel like gets broken against you?',
+    tryIt: 'Pick one rule to focus on this week. Only one.' }
+  ]
+},
+{
+  id: 'husband', title: 'Being a Husband', icon: '◆',
+  blurb: 'Connection, presence and repair — the daily habits that make a marriage feel good.',
+  sessions: [
+  { id: 'hus1', title: 'Turning toward',
+    body: `Strong marriages aren't built in big moments. They're built in small ones.
+
+Throughout the day, your partner makes "bids" for connection: a comment about something she saw, a sigh, a question, a touch on the arm. You can turn **toward** (engage), turn **away** (miss it, ignore it), or turn **against** (irritated response).
+
+In long-term research on couples, the ones who stayed together turned toward each other's bids most of the time. The ones who split turned toward far less often.
+
+Turning toward is usually tiny:
+- Putting the phone down and looking up.
+- "Huh, tell me more."
+- A hand on her shoulder as you walk by.
+
+It's the most boring advice in the world, and the most important.`,
+    reflect: 'What bids does your wife make that you tend to miss? What bids do you make?',
+    tryIt: 'Today, catch three bids and turn toward each one. Put the phone face-down when she talks to you.' },
+  { id: 'hus2', title: 'The 5-to-1 ratio',
+    body: `Stable couples have roughly five positive interactions for every negative one during conflict — and far more than that in everyday life.
+
+That doesn't mean no negatives. It means the positives have to outweigh them by a lot, because negatives hit harder and stick longer.
+
+Positives are small and specific:
+- "Thanks for handling bedtime. I noticed."
+- A text in the middle of the day.
+- Laughing at something together.
+- A kiss that lasts more than a second.
+
+If the ratio is low on both sides, it's easy to wait for her to go first. Someone has to go first. You can't control her side — but you can control yours, and it often shifts the whole system.`,
+    reflect: 'What would your honest guess be for the ratio in your marriage right now? On your side? On hers?',
+    tryIt: 'Make five small, specific positive deposits today. Notice what happens.' },
+  { id: 'hus3', title: 'Understand first, solve second',
+    body: `Men are often wired to fix. She brings a problem, you bring a solution. It feels helpful to you. It often feels dismissive to her.
+
+Most of the time, the first need is to feel understood. Solutions land only after that.
+
+Try this sequence:
+- **Listen** without interrupting.
+- **Reflect:** "So it sounds like today was overwhelming and you felt on your own with it."
+- **Check:** "Did I get that? Is there more?"
+- **Validate:** "That makes sense. I'd feel that way too."
+- **Ask:** "Do you want ideas, or do you just need me to hear it right now?"
+
+Validating isn't agreeing. You can understand why she feels something without agreeing with every part of it.`,
+    reflect: 'When did you last jump to fixing when she needed listening?',
+    tryIt: 'Next time she shares something hard, ask "Do you want ideas, or just someone to listen?"' },
+  { id: 'hus4', title: 'Presence over performance',
+    body: `You can be home and not be there. Phone in hand, mind on work, half-listening. Your body is home; you're not.
+
+A few habits that help:
+- **The transition:** before you walk in the door, take 60 seconds in the car. Leave work there. Switch into husband and dad mode.
+- **The walk-in line:** have a go-to opener. "I'm back. How was it to be you today?"
+- **Phone parking:** a spot where the phone lives during dinner and the kids' bedtime.
+- **Do the 20% without being asked:** the trash before it overflows, the dishes, the dogs. Anticipating needs says "I see what you carry."
+
+Presence is the gift. It costs nothing but attention, and attention is the thing everyone is short on.`,
+    reflect: 'Where are you physically present but mentally gone?',
+    tryIt: 'Tonight, try the 60-second car transition before you walk in.' },
+  { id: 'hus5', title: 'Repair: the most important skill',
+    body: `Every couple ruptures. The couples who do well aren't the ones who never fight — they're the ones who repair well and quickly.
+
+A good apology:
+- Names what you did specifically.
+- Acknowledges the impact: "I can see that made you feel alone."
+- Takes ownership without "but."
+- Says what you'll do differently.
+- Asks: "What would help?"
+
+What doesn't land:
+- "I'm sorry you feel that way."
+- "Sorry this has been hard." (Feels distant.)
+- An apology followed by your side of the story.
+
+Repair goes both ways. You also deserve repair when you're hurt. It's fair to ask for it — calmly, later — once things have cooled.
+
+The Repair builder in Tools walks through this.`,
+    reflect: 'How long does it usually take you two to recover after a fight? What slows it down?',
+    tryIt: 'Is there something small you haven\'t repaired? Use the Repair builder to draft it.' },
+  { id: 'hus6', title: 'Fondness and admiration',
+    body: `When things are tense, it's easy to only see what's wrong. Your brain starts collecting evidence for the case against her, and she's probably doing the same.
+
+The antidote is deliberately looking for what's good.
+
+An exercise that works:
+- Pick three qualities you genuinely admire in your wife (loyal, funny, a great mom, brave, generous, determined…).
+- For each, remember a specific moment she showed it.
+- Tell her. Not all at once — one at a time, over a few days.
+
+This isn't about pretending problems don't exist. It's about remembering why you chose her, so you have something to fight *for*, not just about.`,
+    reflect: 'What first drew you to her? What still does?',
+    tryIt: 'Write down three qualities and one moment for each in your Journal. Share one this week.' }
+  ]
+},
+{
+  id: 'needs', title: 'Your Needs & Wants', icon: '●',
+  blurb: 'Get clear on what you need in the marriage, and learn to ask for it well.',
+  sessions: [
+  { id: 'needs1', title: 'The nice-guy trap',
+    body: `Many men learn that being a good husband means keeping the peace: don't rock the boat, keep your needs to yourself, go along to get along.
+
+It feels generous. Over time it becomes resentment. You start keeping score silently. Then one day it all comes out at once, and you look like the bad guy.
+
+Having needs isn't selfish. Stating them clearly is respectful — to her and to you. A partner can't meet needs she doesn't know about, and "she should just know" sets both of you up to fail.
+
+Having a voice also means sometimes holding a different opinion and saying it calmly, without needing to win and without folding.`,
+    reflect: 'Where in your marriage do you keep the peace at your own expense?',
+    tryIt: 'Notice one moment today when you say "it\'s fine" and it isn\'t. Just notice it.' },
+  { id: 'needs2', title: 'Needs vs. strategies',
+    body: `A **need** is the underlying thing: connection, respect, fairness, rest, touch, appreciation, partnership, autonomy, security.
+
+A **strategy** is one specific way to meet it: date night, a thank-you, an hour to yourself on Saturday, a hug when you get home.
+
+Fights often happen at the strategy level: "You never want to go out." But the need underneath ("I miss feeling close to you") is usually something she cares about too.
+
+When you get to the need, you open up more ways to meet it — and you're much more likely to find one that works for both of you.
+
+The Needs page in Tools lets you rate how met each need feels right now.`,
+    reflect: 'Pick one recurring complaint you have. What is the need underneath it?',
+    tryIt: 'Open the Needs page and rate each need. Star your top three.' },
+  { id: 'needs3', title: 'Resentment is a signal',
+    body: `Resentment is what an unspoken or unmet need turns into over time.
+
+It shows up as:
+- Keeping score ("I did X, Y and Z and she still…")
+- Sarcasm or little digs
+- Pulling back affection
+- Not wanting to do things for her anymore
+
+That last one matters. When both partners feel their needs aren't met, each waits for the other to go first, and the marriage stalls. It's an understandable reaction — and it keeps both people stuck.
+
+Resentment isn't a character flaw. It's a flashing light saying "a need here hasn't been named or worked on." The fix is to trace it back to the need and bring it into the open.`,
+    reflect: 'What are you resentful about right now? What need is that pointing to?',
+    tryIt: 'Write one resentment in your Journal, then underneath it write: "The need under this is ___."' },
+  { id: 'needs4', title: 'Making a request, not a complaint',
+    body: `A complaint looks backward and points at her: "You never touch me anymore."
+
+A request looks forward and asks for something specific: "I'd love a real hug when I get home. It'd help me feel close to you."
+
+Good requests are:
+- **Specific** — a behavior, not a personality change
+- **Doable** — a small step, not a total overhaul
+- **Positive** — what you want, not what you don't
+- **Time-limited** — "Could we try this for two weeks?"
+
+The formula: "When ___ happens, I feel ___. What I need is ___. Would you be willing to ___?"
+
+Writing it out first helps a lot. That's exactly what Talk Prep is for.`,
+    reflect: 'Take one complaint you have. How would you rewrite it as a request?',
+    tryIt: 'Use Talk Prep to build one request. You don\'t have to deliver it yet.' },
+  { id: 'needs5', title: 'Fairness and the scorecard',
+    body: `"Fair" is a powerful feeling. When things feel unfair, it can hurt more than almost anything else.
+
+But a marriage run on a scorecard turns into two accountants auditing each other. Nobody wins, and the person who feels behind always loses.
+
+Some ideas that help:
+- Talk about **load**, not tallies: "I'm running on empty. Can we look at how we're splitting things right now?"
+- Recognize that each of you is more aware of your own effort than the other's.
+- Name what you see her doing before you ask for what you need.
+- Agree on roles out loud instead of assuming.
+
+You can absolutely raise unfairness. Raise it as a team problem to solve, not a verdict on her.`,
+    reflect: 'Where does fairness feel most off to you right now? How might it look from her side?',
+    tryIt: 'Write down three things she carries that you might underrate.' },
+  { id: 'needs6', title: 'Filling your own tank',
+    body: `You can't give from an empty tank. And it's not her job alone to fill it.
+
+Things that tend to refill men:
+- Exercise, especially outdoors
+- Sleep
+- Time with friends — real conversation, not just texting
+- Play and flow: a hobby, cars, a game in moderation
+- Time alone without guilt
+- Accomplishment: building or fixing something
+
+Things that feel like refills but often drain: scrolling, heavy gaming late at night, alcohol, work as escape.
+
+Being clear about what refills you — and asking for time for it — makes you a better husband and dad, not a worse one.`,
+    reflect: 'What actually fills your tank? When did you last do it?',
+    tryIt: 'Schedule one tank-filling thing this week, and tell your wife about it ahead of time.' }
+  ]
+},
+{
+  id: 'purpose', title: 'Purpose & the Man You Want to Be', icon: '★',
+  blurb: 'Values, virtues and direction. Who you are when it\'s hard.',
+  sessions: [
+  { id: 'pur1', title: 'Values vs. goals',
+    body: `A goal is something you finish: pass the exam, hit a number, buy the house.
+
+A value is a direction you keep walking: being honest, being present, being a man of your word. You never "finish" being a good dad.
+
+Goals are useful, but a life organized only around goals can feel empty — you hit one and immediately need the next. Values give you something to stand on in between, and especially when things are going badly.
+
+You can live a value today, in the next ten minutes, no matter what else is going on.`,
+    reflect: 'What goal have you been chasing that, once reached, didn\'t feel as good as you expected?',
+    tryIt: 'Open Values & Virtues in Tools and pick your top five values.' },
+  { id: 'pur2', title: 'The eulogy test',
+    body: `Imagine your funeral, many years from now. Three people speak: your wife, one of your kids, and a close friend.
+
+What would you want each of them to say about you? Not your job title — who you were to them.
+
+Most men find the answers are about things like: he was there, he was fair, he made us laugh, he was strong when it counted, he kept his word, he loved us.
+
+Now compare that to how you spent last week. Where does it match? Where is the gap?
+
+That gap isn't a reason for guilt. It's a map.`,
+    reflect: 'Write one sentence you\'d want your kid to say about you someday.',
+    tryIt: 'Write your three eulogy sentences in the Journal.' },
+  { id: 'pur3', title: 'Virtues: who you are under pressure',
+    body: `Values are what matters to you. Virtues are the character traits that let you live them: patience, courage, humility, self-control, honesty, kindness, perseverance.
+
+Virtues are built like muscle — through reps, under load. Patience is built when you're tired and the kids are melting down. Courage is built when you say the hard true thing calmly.
+
+Pick one virtue to train this month. Just one. Then look for reps:
+- Where will I need it today?
+- What does it look like in that moment?
+- How did I do tonight?`,
+    reflect: 'Which virtue do you most want to be known for? Which one do you most need right now?',
+    tryIt: 'Choose your "virtue of the month" in Values & Virtues. It will show on your home screen.' },
+  { id: 'pur4', title: 'Being the dad you want to be',
+    body: `Kids don't need a perfect dad. They need one who's tuned in, responds when they're upset, is strong enough to handle their big feelings, and repairs when he gets it wrong.
+
+That last part matters most. Healthy kids aren't raised by parents who never mess up — they're raised by parents who come back and fix it: "I yelled earlier. That wasn't okay. I'm sorry. I love you."
+
+What kids remember:
+- Your attention, more than your money
+- How you treat their mom
+- Whether they could come to you upset without getting in trouble for the feeling
+- That you showed up
+
+Your kids are also learning what a man is by watching you. When you name your feelings and repair your mistakes, you're teaching them to do the same.`,
+    reflect: 'What did you get from your own dad that you want to pass on? What do you want to do differently?',
+    tryIt: 'Give each kid 10 minutes of undivided attention today. Let them lead.' },
+  { id: 'pur5', title: 'Purpose beyond the paycheck',
+    body: `Work can be a big source of meaning — building something, serving clients, leading people. It can also quietly take over everything else, especially in busy seasons.
+
+Some questions worth sitting with:
+- What do I want my work to make possible for my family, not just provide?
+- What am I building that matters beyond money?
+- Where does work help me feel competent and useful, and where does it help me avoid things at home?
+- What do I want to say no to in the next six months?
+
+Purpose usually lives at the intersection of three things: what you're good at, what you care about, and what helps other people.`,
+    reflect: 'If money were handled, what would you still want to spend your time building?',
+    tryIt: 'Write down one thing you\'ll say no to this season to protect what matters more.' },
+  { id: 'pur6', title: 'A man of his word',
+    body: `Trust is built in small promises kept.
+
+"I'll be home by six." "Just one more game." "I'll take the dogs out." Each kept promise is a deposit. Each broken one is a small withdrawal — and the people closest to you are keeping a ledger, even if they don't mean to.
+
+Two practical rules:
+- **Promise less, deliver all of it.** Say "around 6:30" if 6 is a stretch.
+- **When you'll miss, say so early.** A heads-up keeps trust; a surprise breaks it.
+
+Being a man of your word isn't about grand gestures. It's a thousand ordinary moments of doing exactly what you said.`,
+    reflect: 'What small promise do you break most often?',
+    tryIt: 'Make one small promise today and keep it exactly.' }
+  ]
+},
+{
+  id: 'journal', title: 'Journaling & Self-Reflection', icon: '✎',
+  blurb: 'Write it down to get it out of your head and see it clearly.',
+  sessions: [
+  { id: 'jour1', title: 'Why writing helps',
+    body: `Studies on expressive writing found that people who wrote about stressful experiences for 15–20 minutes, a few days in a row, reported better mood and fewer stress-related health visits afterward.
+
+Writing helps because it forces you to put a shape on things. Thoughts that loop endlessly in your head become a few sentences on a page — and suddenly they're smaller and easier to see.
+
+You don't need to be a writer. Voice-to-text counts. Bullet points count. Nobody else will read it.
+
+The best time for many men is the evening, when the day's done: 10–15 minutes, what happened, how you felt about it, what you're questioning.`,
+    reflect: 'What thought has been looping in your head this week?',
+    tryIt: 'Open the Journal and write for 10 minutes. Put a feeling word next to each thing you write about.' },
+  { id: 'jour2', title: 'Thinking errors',
+    body: `Under stress, the mind takes shortcuts that make things look worse than they are. Spotting them is the core skill of cognitive behavioral therapy (CBT).
+
+Common ones:
+- **Absolutes:** always, never, everything, nothing.
+- **Awfulizing:** jumping to the worst-case outcome.
+- **Mind reading:** "She thinks I'm useless."
+- **Labeling:** "I'm a bad husband," instead of "I handled that badly."
+- **"I can't":** turning hard into impossible.
+- **Blaming:** it's all on them — or all on me.
+- **Rhetorical questions:** "Who does she think she is?" — a judgment dressed as a question.
+
+Catching one doesn't mean your feelings are wrong. It means the story you're telling about the situation may be bigger than the situation.`,
+    reflect: 'Which thinking error do you fall into most when you\'re upset?',
+    tryIt: 'Write about something that\'s bothering you, then tap "Check my thinking" on the entry.' },
+  { id: 'jour3', title: 'The balanced rewrite',
+    body: `Once you spot a thinking error, write a more balanced version. Not fake positive — just more accurate.
+
+Examples:
+- "She never appreciates anything I do." → "I didn't feel appreciated tonight, and that's been happening a lot. She did thank me for the yard on Saturday."
+- "This marriage is doomed." → "We're in a hard stretch. Some things are working. I don't know the outcome yet."
+- "I'm a terrible dad." → "I lost my patience with the kids today. I can repair that tomorrow morning."
+
+The rewrite should still be true to your feelings. You're not trying to talk yourself out of being hurt. You're trying to see clearly so you can respond well.
+
+Look for the grain of truth in hard feedback, too — not just the grain of false.`,
+    reflect: 'What story are you telling yourself about your marriage right now? What would a balanced version sound like?',
+    tryIt: 'Do one balanced rewrite today using "Check my thinking" on a Journal entry.' },
+  { id: 'jour4', title: 'Noticing what goes well',
+    body: `The brain has a negativity bias: bad things stick, good things slide off. In a hard season, that bias can make everything look worse than it is.
+
+Counter it on purpose. A few times a week, write:
+- Where did I feel loved or cared for this week?
+- What did I appreciate about my wife?
+- What did I do well as a husband or dad?
+- What made me laugh?
+
+This isn't ignoring the hard stuff. It's making sure the record is complete. A clear picture includes the wins, and you need them to keep going.`,
+    reflect: 'What went well this week that you haven\'t given yourself credit for?',
+    tryIt: 'Write three things that went well today in the Journal.' },
+  { id: 'jour5', title: 'Spotting your patterns',
+    body: `After a few weeks of check-ins and journaling, you'll have data. Look at it like you'd look at a client's books: what's the trend?
+
+Questions to ask:
+- Which feelings show up most often?
+- What days or times are hardest? (Busy season? Sunday nights? After work?)
+- What tends to come before a good day? A bad one?
+- What does sleep, exercise or screen time seem to do to your mood?
+
+The Check-in history and your journal entries give you the raw data. Patterns turn vague misery into specific things you can change.`,
+    reflect: 'What pattern do you already suspect is there?',
+    tryIt: 'Scroll your check-in history. Write down one pattern you notice.' },
+  { id: 'jour6', title: 'Preparing for counseling',
+    body: `If you work with a counselor, the time between sessions is where most of the progress happens. Journaling makes sessions far more useful.
+
+Before each session, jot down:
+- What happened since last time — specific incidents, not just a general feeling
+- Which feelings came up most
+- What you tried, and how it went
+- What you want to focus on this session
+- One thing you're proud of
+
+Bring specific examples. "We fought" is hard to work with. "On Tuesday she asked about X, I said Y, I felt Z and went quiet" gives a counselor something real.
+
+You can tag Journal entries "for counseling" so they're easy to pull up.`,
+    reflect: 'What do you want to get out of counseling right now, in one sentence?',
+    tryIt: 'Write a short "for counseling" entry with the topics you want to cover next.' }
+  ]
+}
+];
+
+// Assessment: each item maps to a series. Scale 1 (strongly disagree) .. 5 (strongly agree).
+// reverse:true means agreement indicates difficulty.
+const ASSESS = [
+  { s: 'feel', q: 'I can usually name what I\'m feeling with a specific word.' },
+  { s: 'feel', q: 'I tend to push feelings down or distract myself from them.', reverse: true },
+  { s: 'feel', q: 'I\'m comfortable telling my wife how I actually feel.' },
+  { s: 'anger', q: 'I swallow things until I eventually blow up.', reverse: true },
+  { s: 'anger', q: 'When conflict heats up, I shut down or go quiet.', reverse: true },
+  { s: 'anger', q: 'I can calm myself down during an argument.' },
+  { s: 'husband', q: 'My wife and I feel emotionally connected most days.' },
+  { s: 'husband', q: 'We repair fairly quickly after a fight.' },
+  { s: 'husband', q: 'I\'m present at home, not on my phone or thinking about work.' },
+  { s: 'needs', q: 'I know what my needs are in the marriage.' },
+  { s: 'needs', q: 'I ask for what I need clearly and calmly.' },
+  { s: 'needs', q: 'I carry resentment about needs that aren\'t being met.', reverse: true },
+  { s: 'purpose', q: 'I know what I value and what kind of man I want to be.' },
+  { s: 'purpose', q: 'How I spend my time matches what matters most to me.' },
+  { s: 'journal', q: 'I regularly take time to reflect on my life and choices.' },
+  { s: 'journal', q: 'When I\'m upset, I can step back and see the situation clearly.' }
+];
+
+const FEELINGS = {
+  'Angry':   ['Annoyed','Frustrated','Irritated','Resentful','Furious','Bitter','Defensive','Fed up'],
+  'Hurt':    ['Unappreciated','Disrespected','Unseen','Rejected','Unwanted','Unfairly treated','Misunderstood','Criticized','Taken for granted','Blamed'],
+  'Sad':     ['Disappointed','Discouraged','Lonely','Down','Grieving','Empty','Defeated','Hopeless'],
+  'Afraid':  ['Anxious','Worried','Overwhelmed','Insecure','Nervous','Powerless','Stuck','Out of control'],
+  'Ashamed': ['Guilty','Embarrassed','Inadequate','Not good enough','Like a failure','Exposed'],
+  'Disconnected': ['Numb','Distant','Detached','Bored','Running parallel','Checked out'],
+  'Tired':   ['Drained','Burned out','Stretched thin','Touched out','Depleted'],
+  'Good':    ['Calm','Content','Grateful','Proud','Confident','Hopeful','Relieved','Peaceful'],
+  'Close':   ['Connected','Loved','Appreciated','Respected','Seen','Trusted','Playful','Wanted'],
+  'Energized': ['Excited','Motivated','Focused','Alive','Determined','Inspired','Joyful']
+};
+
+const THINKING_ERRORS = [
+  { id:'abs', name:'Absolutes', d:'always, never, everything, nothing, constantly' },
+  { id:'awf', name:'Awfulizing', d:'jumping to the worst-case outcome' },
+  { id:'mind', name:'Mind reading', d:'assuming you know what she thinks or feels' },
+  { id:'label', name:'Labeling', d:'"I\'m a bad husband" / "she\'s selfish" instead of describing behavior' },
+  { id:'cant', name:'"I can\'t"', d:'turning hard into impossible' },
+  { id:'blame', name:'Blaming', d:'it\'s all their fault — or all mine' },
+  { id:'rhet', name:'Rhetorical questions', d:'a judgment hidden in a question' },
+  { id:'filter', name:'Negative filter', d:'only seeing what went wrong' },
+  { id:'should', name:'Shoulds', d:'rigid rules for how she, or you, "should" be' }
+];
+
+const VALUES = ['Accountability','Adventure','Balance','Calm','Commitment','Communication','Compassion','Connection','Courage','Dependability','Discipline','Excellence','Fairness','Faith','Family','Financial security','Freedom','Friendship','Fun','Generosity','Gratitude','Growth','Health','Honesty','Humility','Humor','Independence','Integrity','Kindness','Leadership','Learning','Love','Loyalty','Mastery','Patience','Peace','Presence','Purpose','Respect','Responsibility','Security','Service','Simplicity','Strength','Teamwork','Trust','Wisdom'];
+
+const VIRTUES = ['Patience','Courage','Humility','Self-control','Honesty','Kindness','Perseverance','Gentleness','Generosity','Forgiveness','Gratitude','Diligence','Faithfulness','Justice','Prudence','Respectfulness','Responsibility','Steadiness','Tenderness','Trustworthiness'];
+
+const NEEDS = ['Appreciation','Respect','Physical touch','Intimacy & sex','Fairness','Partnership / teamwork','Quality time together','Rest','Time to myself','Fun & play','Being trusted','Having a voice in decisions','Financial alignment','Emotional closeness','Being forgiven','Peace at home','Friendship outside the marriage','Exercise & health'];
+
+const PROMPTS = [
+  'What happened today, and how did I feel about each part?',
+  'What am I questioning or unsure about right now?',
+  'Where did I feel loved or cared for today?',
+  'What did I appreciate about my wife today?',
+  'Where did I fall short, and how could I repair it?',
+  'What did I do well as a dad today?',
+  'What\'s weighing on me that I haven\'t said out loud?',
+  'What do I need right now that I\'m not getting?',
+  'If I were my own best friend, what would I tell me tonight?',
+  'What would the man I want to be do tomorrow?'
+];
+
+</script>
+<script>
+// ===== Security: encrypted store, passcode lock, Face ID (WebAuthn PRF) =====
+// All app data lives in CACHE (memory) while unlocked, and is persisted to localStorage
+// only as one AES-256-GCM ciphertext ('st.data'). The data key (DEK) is random and is
+// stored only wrapped: by a passcode-derived key (PBKDF2-SHA256) and optionally by a
+// key derived from a platform passkey's PRF output (Face ID).
+const raw = {
+  get(k) { try { const v = localStorage.getItem('st.' + k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('st.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem('st.' + k); } catch (e) {} },
+  allKeys() { try { return Object.keys(localStorage).filter(k => k.startsWith('st.')); } catch (e) { return []; } }
+};
+const SEC_RESERVED = ['st.vault', 'st.data'];
+const PBKDF2_ITER = 600000;
+const te = new TextEncoder(), td = new TextDecoder();
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+let CACHE = null, DEK = null, DEKraw = null, saveChain = Promise.resolve();
+let locked = true, hiddenAt = 0;
+
+const store = {
+  get(k, d) { if (!CACHE || !(k in CACHE)) return d; return JSON.parse(JSON.stringify(CACHE[k])); },
+  set(k, v) { if (!CACHE) return false; CACHE[k] = JSON.parse(JSON.stringify(v)); persist(); return true; },
+  del(k) { if (!CACHE) return; delete CACHE[k]; persist(); },
+  keys() { return Object.keys(CACHE || {}); }
+};
+
+async function aesKey(rawBytes) { return crypto.subtle.importKey('raw', rawBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); }
+async function seal(key, bytes) { const iv = rand(12); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)); return { iv: b64(iv), ct: b64(ct) }; }
+async function open_(key, box) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct))); }
+async function passKey(pass, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function prfKey(prfOut) {
+  const base = await crypto.subtle.importKey('raw', prfOut, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: te.encode('steady-faceid-v1'), info: te.encode('dek-wrap') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+function persist() {
+  if (!DEK || !CACHE) return;
+  const snapshot = te.encode(JSON.stringify(CACHE)), key = DEK;
+  saveChain = saveChain.then(async () => { const box = await seal(key, snapshot); if (!raw.set('data', box)) Sheet.open('Couldn\'t save', '<p>Your phone\'s storage refused the save.</p>'); }).catch(() => {});
+}
+async function useDEK(rawBytes) { DEKraw = rawBytes; DEK = await aesKey(rawBytes); }
+async function loadCache() {
+  const box = raw.get('data');
+  CACHE = box ? JSON.parse(td.decode(await open_(DEK, box))) : {};
+}
+
+// ----- setup -----
+function legacyPlain() {
+  const out = {};
+  raw.allKeys().filter(k => !SEC_RESERVED.includes(k)).forEach(k => { try { out[k.slice(3)] = JSON.parse(localStorage.getItem(k)); } catch (e) {} });
+  return out;
+}
+async function createVault(pass) {
+  const salt = rand(16);
+  const kek = await passKey(pass, salt, PBKDF2_ITER);
+  const dekRaw = rand(32);
+  const wrapped = await seal(kek, dekRaw);
+  await useDEK(dekRaw);
+  CACHE = Object.assign(legacyPlain(), CACHE || {});
+  raw.set('vault', { v: 1, salt: b64(salt), iter: PBKDF2_ITER, pass: wrapped });
+  persist(); await saveChain;
+  raw.allKeys().filter(k => !SEC_RESERVED.includes(k)).forEach(k => localStorage.removeItem(k));
+}
+async function unlockWithPass(pass) {
+  const v = raw.get('vault');
+  const kek = await passKey(pass, unb64(v.salt), v.iter);
+  const dekRaw = await open_(kek, v.pass); // throws on wrong passcode
+  await useDEK(dekRaw); await loadCache();
+}
+async function changePass(oldPass, newPass) {
+  const v = raw.get('vault');
+  const kek0 = await passKey(oldPass, unb64(v.salt), v.iter);
+  await open_(kek0, v.pass);
+  const salt = rand(16), kek = await passKey(newPass, salt, PBKDF2_ITER);
+  v.salt = b64(salt); v.iter = PBKDF2_ITER; v.pass = await seal(kek, DEKraw);
+  raw.set('vault', v);
+}
+
+// ----- Face ID (passkey PRF) -----
+function webauthnOK() { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
+async function prfGet(credId, prfSalt) {
+  const a = await navigator.credentials.get({ publicKey: { challenge: rand(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: credId }], userVerification: 'required', timeout: 60000, extensions: { prf: { eval: { first: prfSalt } } } } });
+  const r = a.getClientExtensionResults();
+  const out = r && r.prf && r.prf.results && r.prf.results.first;
+  if (!out) throw new Error('This iPhone didn\'t return a Face ID key (needs iOS 18 or later).');
+  return new Uint8Array(out);
+}
+async function enableFaceID() {
+  if (!webauthnOK()) throw new Error('Face ID isn\'t available in this browser.');
+  const prfSalt = rand(32);
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: rand(32), rp: { name: 'Steady', id: location.hostname },
+    user: { id: rand(16), name: 'Steady journal', displayName: 'Steady journal' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', userVerification: 'required' },
+    timeout: 60000, extensions: { prf: { eval: { first: prfSalt } } } } });
+  const ext = cred.getClientExtensionResults();
+  if (ext && ext.prf && ext.prf.enabled === false) throw new Error('This iPhone doesn\'t support Face ID keys for websites yet (needs iOS 18 or later).');
+  const credId = new Uint8Array(cred.rawId);
+  let out = ext && ext.prf && ext.prf.results && ext.prf.results.first ? new Uint8Array(ext.prf.results.first) : await prfGet(credId, prfSalt);
+  const k = await prfKey(out);
+  const v = raw.get('vault');
+  v.faceid = { cred: b64(credId), salt: b64(prfSalt), wrapped: await seal(k, DEKraw) };
+  raw.set('vault', v);
+}
+async function unlockWithFaceID() {
+  const v = raw.get('vault');
+  const out = await prfGet(unb64(v.faceid.cred), unb64(v.faceid.salt));
+  const dekRaw = await open_(await prfKey(out), v.faceid.wrapped);
+  await useDEK(dekRaw); await loadCache();
+}
+function disableFaceID() { const v = raw.get('vault'); delete v.faceid; raw.set('vault', v); }
+
+// ----- lock screen -----
+let failCount = 0, lockUntil = 0;
+function hideAllScreens() { $$('.screen').forEach(s => s.classList.add('hidden')); $('#tabbar').classList.add('hidden'); Sheet.close(true); }
+function showSetup() {
+  locked = true; hideAllScreens(); $('#setup').classList.remove('hidden');
+  const hasOld = legacyPlain(); $('#setupMigrate').classList.toggle('hidden', !Object.keys(hasOld).length);
+}
+async function doSetup() {
+  const a = $('#setPass').value, b = $('#setPass2').value;
+  if (a.length < 6) { $('#setErr').textContent = 'Use at least 6 characters.'; return; }
+  if (a !== b) { $('#setErr').textContent = 'Those don\'t match.'; return; }
+  $('#setErr').textContent = ''; $('#setBtn').disabled = true; $('#setBtn').textContent = 'Encrypting…';
+  try { await createVault(a); } catch (e) { $('#setErr').textContent = 'Something went wrong: ' + e.message; $('#setBtn').disabled = false; $('#setBtn').textContent = 'Set passcode'; return; }
+  $('#setPass').value = $('#setPass2').value = '';
+  $('#setBtn').disabled = false; $('#setBtn').textContent = 'Set passcode';
+  afterUnlock();
+  if (webauthnOK()) setTimeout(() => Sheet.open('Turn on Face ID?', '<p>Unlock Steady with Face ID instead of typing your passcode. Your passcode still works as a backup.</p>', [
+    { label: 'Turn on Face ID', style: 'primary', run: () => { setTimeout(turnOnFaceID, 50); } }, { label: 'Not now', style: 'ghost' } ]), 250);
+}
+function showLock() {
+  locked = true;
+  if (DEKraw) DEKraw.fill(0);
+  DEK = null; DEKraw = null; CACHE = null;
+  stopBreath && stopBreath();
+  hideAllScreens(); $('#lock').classList.remove('hidden');
+  $('#lockPass').value = ''; $('#lockErr').textContent = '';
+  const v = raw.get('vault');
+  $('#lockFace').classList.toggle('hidden', !(v && v.faceid));
+}
+async function tryPass() {
+  if (Date.now() < lockUntil) { $('#lockErr').textContent = 'Too many tries. Wait ' + Math.ceil((lockUntil - Date.now()) / 1000) + 's.'; return; }
+  const p = $('#lockPass').value; if (!p) return;
+  $('#lockBtn').disabled = true; $('#lockErr').textContent = '';
+  try { await unlockWithPass(p); failCount = 0; afterUnlock(); }
+  catch (e) { failCount++; if (failCount >= 5) lockUntil = Date.now() + Math.min(300, 15 * Math.pow(2, failCount - 5)) * 1000; $('#lockErr').textContent = 'Wrong passcode.'; $('#lockPass').select(); }
+  $('#lockBtn').disabled = false;
+}
+async function tryFace() {
+  $('#lockErr').textContent = '';
+  try { await unlockWithFaceID(); afterUnlock(); }
+  catch (e) { $('#lockErr').textContent = (e && e.name === 'NotAllowedError') ? 'Face ID was cancelled. Try again or use your passcode.' : ('Face ID didn\'t work: ' + (e.message || e)); }
+}
+function afterUnlock() {
+  locked = false; hiddenAt = 0;
+  $('#lock').classList.add('hidden'); $('#setup').classList.add('hidden'); $('#tabbar').classList.remove('hidden');
+  go(current && !['lock', 'setup'].includes(current) ? current : 'home');
+}
+async function turnOnFaceID() {
+  try { await enableFaceID(); Sheet.open('Face ID is on', '<p>Next time Steady locks, tap "Unlock with Face ID."</p>'); }
+  catch (e) { Sheet.open('Couldn\'t turn on Face ID', `<p class="small">${esc(e.name === 'NotAllowedError' ? 'It was cancelled.' : (e.message || e))}</p><p class="small muted">Your passcode still works.</p>`); }
+  if (current === 'more') renderMore();
+}
+function autoLockMins() { return store.get('autolock', 2); }
+document.addEventListener('visibilitychange', () => {
+  if (!raw.get('vault')) return;
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); }
+  else if (!locked && hiddenAt && Date.now() - hiddenAt >= autoLockMins() * 60000) showLock();
+});
+function bootSecurity() {
+  if (!crypto || !crypto.subtle) { document.body.innerHTML = '<p style="padding:24px">This browser can\'t encrypt data. Open Steady in Safari.</p>'; return; }
+  if (raw.get('vault')) showLock(); else showSetup();
+}
+
+// ----- security settings -----
+function renderSecurity() {
+  const v = raw.get('vault') || {};
+  const m = autoLockMins();
+  $('#secBox').innerHTML = `<h3 style="margin-top:0">Security</h3>
+    <p class="small muted">Everything Steady saves is encrypted on this phone (AES-256). Only your passcode or Face ID can unlock it. If you forget the passcode and Face ID is off, the data can't be recovered.</p>
+    <div class="small muted" style="margin:10px 0 6px">Lock after leaving the app for</div>
+    <div class="chips">${[1, 2, 5, 15].map(n => `<button class="chip ${m === n ? 'on' : ''}" onclick="store.set('autolock',${n});renderSecurity()">${n} min</button>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+      ${v.faceid ? `<button class="btn block" onclick="Sheet.open('Turn off Face ID?','<p>You\\'ll unlock with your passcode only.</p>',[{label:'Turn off',style:'danger',run:()=>{disableFaceID();renderSecurity();}},{label:'Cancel',style:'ghost'}])">Face ID: on · Turn off</button>`
+                 : `<button class="btn block" onclick="turnOnFaceID()">Turn on Face ID unlock</button>`}
+      <button class="btn block" onclick="changePassSheet()">Change passcode</button>
+      <button class="btn block" onclick="showLock()">Lock now</button>
+    </div>`;
+}
+function changePassSheet() {
+  Sheet.open('Change passcode', `<label class="lbl">Current passcode</label><input type="password" id="cp0" autocomplete="current-password">
+    <label class="lbl">New passcode</label><input type="password" id="cp1" autocomplete="new-password">
+    <label class="lbl">New passcode again</label><input type="password" id="cp2" autocomplete="new-password"><p class="small" id="cpErr" style="color:var(--err)"></p>`,
+    [ { label: 'Change', style: 'primary', run: () => {
+        const a = $('#cp0').value, b = $('#cp1').value, c = $('#cp2').value;
+        if (b.length < 6) { $('#cpErr').textContent = 'Use at least 6 characters.'; return true; }
+        if (b !== c) { $('#cpErr').textContent = 'New passcodes don\'t match.'; return true; }
+        changePass(a, b).then(() => { Sheet.close(); setTimeout(() => Sheet.open('Passcode changed', ''), 220); }).catch(() => { $('#cpErr').textContent = 'Current passcode is wrong.'; });
+        return true; } },
+      { label: 'Cancel', style: 'ghost' } ]);
+}
+
+</script>
+<script>
+const APP_VERSION = '2026-12-16.2';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+const fmtTime = ts => new Date(ts).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+
+// ---------- sheet ----------
+const Sheet = {
+  open(title, html, actions) {
+    Sheet.close(true);
+    const bg = document.createElement('div');
+    bg.className = 'sheet-bg'; bg.id = 'sheetBg';
+    const acts = (actions && actions.length ? actions : [{ label: 'OK' }]);
+    bg.innerHTML = `<div class="sheet"><h3>${esc(title)}</h3><div class="sheet-body">${html}</div><div class="acts"></div></div>`;
+    const box = bg.querySelector('.acts');
+    acts.forEach(a => {
+      const b = document.createElement('button');
+      b.className = 'btn block ' + (a.style || '');
+      b.textContent = a.label;
+      b.onclick = () => { const keep = a.run ? a.run() : false; if (keep !== true) Sheet.close(); };
+      box.appendChild(b);
+    });
+    bg.addEventListener('click', e => { if (e.target === bg) Sheet.close(); });
+    document.body.appendChild(bg);
+    requestAnimationFrame(() => bg.classList.add('show'));
+  },
+  close(now) { const bg = $('#sheetBg'); if (!bg) return; if (now) { bg.remove(); return; } bg.classList.remove('show'); setTimeout(() => bg.remove(), 180); }
+};
+
+// ---------- navigation ----------
+let current = 'home', prevScreen = 'home';
+const TABS = { home:'home', learn:'learn', series:'learn', session:'learn', assess:'home', tools:'tools', heated:'tools', breathe:'tools', sit:'tools', checkin:'home', prep:'tools', repair:'tools', saved:'tools', values:'tools', needs:'tools', chat:'tools', journal:'journal', entry:'journal', think:'journal', more:'more' };
+function go(name) {
+  if (locked) return;
+  if (name !== current) prevScreen = current;
+  if (current === 'breathe' && name !== 'breathe') stopBreath();
+  $$('.screen').forEach(s => s.classList.add('hidden'));
+  const el = $('#' + name); if (!el) return;
+  el.classList.remove('hidden');
+  current = name;
+  const tab = TABS[name] || 'home';
+  $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  const r = RENDER[name]; if (r) r();
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const t = e.target.closest('[data-tab]'); if (t) go(t.dataset.tab);
+});
+
+// ---------- help ----------
+function showHelp() {
+  Sheet.open('Need help now?', `
+    <p>If you're thinking about hurting yourself or someone else, or you're in crisis, reach out now. You don't have to have the right words.</p>
+    <p><b>988 Suicide & Crisis Lifeline</b><br><span class="muted small">Call or text 988 (US). 24/7. Talk to someone now.</span></p>
+    <p><b>Emergency:</b> call 911.</p>
+    <p class="small muted">Not in crisis but struggling? Text a friend, call your counselor, or take a walk and breathe.</p>`,
+    [ { label: 'Call 988', style: 'primary', run: () => { location.href = 'tel:988'; } },
+      { label: 'Text 988', run: () => { location.href = 'sms:988'; } },
+      { label: 'Call 911', style: 'danger', run: () => { location.href = 'tel:911'; } },
+      { label: 'Close', style: 'ghost' } ]);
+}
+
+// ---------- assessment & plan ----------
+const seriesById = id => SERIES.find(s => s.id === id);
+function planOrder() {
+  const a = store.get('assess', null);
+  return a && a.order ? a.order : SERIES.map(s => s.id);
+}
+function allSessionsInPlan() {
+  const out = [];
+  planOrder().forEach(sid => { const s = seriesById(sid); if (s) s.sessions.forEach((x, i) => out.push({ series: s, sess: x, idx: i })); });
+  return out;
+}
+function nextSession() {
+  const done = store.get('done', {});
+  return allSessionsInPlan().find(x => !done[x.sess.id]) || null;
+}
+let aIdx = 0, aAns = [];
+function startAssess() { aIdx = 0; aAns = []; go('assess'); }
+function renderAssess() {
+  if (aIdx >= ASSESS.length) return finishAssess();
+  const q = ASSESS[aIdx];
+  $('#aProg').textContent = (aIdx + 1) + ' of ' + ASSESS.length;
+  $('#aBody').innerHTML = `
+    <div class="bar" style="margin:8px 0 22px"><i style="width:${Math.round(aIdx / ASSESS.length * 100)}%"></i></div>
+    ${aIdx === 0 ? '<p class="muted">Quick and honest. There are no right answers; this just decides where to start.</p>' : ''}
+    <h2 style="font-size:23px;line-height:1.3">${esc(q.q)}</h2>
+    <div class="scale">${[1,2,3,4,5].map(n => `<button onclick="answer(${n})">${n}</button>`).join('')}</div>
+    <div class="scale-labels"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    ${aIdx > 0 ? '<button class="btn ghost block" style="margin-top:22px" onclick="aIdx--;aAns.pop();renderAssess()">‹ Previous</button>' : ''}`;
+}
+function answer(n) { aAns[aIdx] = n; aIdx++; renderAssess(); }
+function finishAssess() {
+  const tot = {}, cnt = {};
+  ASSESS.forEach((q, i) => { const v = q.reverse ? 6 - aAns[i] : aAns[i]; tot[q.s] = (tot[q.s] || 0) + v; cnt[q.s] = (cnt[q.s] || 0) + 1; });
+  const scores = {};
+  Object.keys(tot).forEach(k => scores[k] = Math.round(((tot[k] / cnt[k]) - 1) / 4 * 100));
+  const order = SERIES.map(s => s.id).sort((a, b) => scores[a] - scores[b]);
+  const hist = store.get('assessHist', []);
+  hist.push({ ts: Date.now(), scores });
+  store.set('assessHist', hist);
+  store.set('assess', { ts: Date.now(), scores, order });
+  $('#aProg').textContent = 'Done';
+  const prev = hist.length > 1 ? hist[hist.length - 2].scores : null;
+  $('#aBody').innerHTML = `
+    <h1>Your starting point</h1>
+    <p class="muted">Higher = stronger right now. Your plan starts with the areas that need the most work.</p>
+    <div class="card">${order.map(id => {
+      const s = seriesById(id), sc = scores[id];
+      const delta = prev && prev[id] != null ? sc - prev[id] : null;
+      return `<div class="score-row"><div class="name">${esc(s.title)}</div><div class="bar"><i style="width:${Math.max(4, sc)}%"></i></div><div class="small muted" style="width:52px;text-align:right">${sc}${delta != null && delta !== 0 ? `<br><span style="color:${delta > 0 ? 'var(--ok)' : 'var(--err)'}">${delta > 0 ? '+' : ''}${delta}</span>` : ''}</div></div>`;
+    }).join('')}</div>
+    <p>First up: <b>${esc(seriesById(order[0]).title)}</b>.</p>
+    <button class="btn primary block" onclick="go('home')">See my plan</button>`;
+}
+
+// ---------- home ----------
+function renderHome() {
+  const h = new Date().getHours();
+  $('#greet').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('#homeDate').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+  const tc = $('#todayCard');
+  if (!store.get('assess', null)) {
+    tc.innerHTML = `<div class="small muted">Start here</div><h2 style="margin:4px 0 8px">Take the 2-minute assessment</h2>
+      <p class="muted small">16 quick questions to build your plan across six areas.</p>
+      <button class="btn primary block" onclick="startAssess()">Start</button>`;
+  } else {
+    const n = nextSession();
+    const done = store.get('done', {});
+    const doneToday = Object.values(done).filter(d => d === todayISO()).length;
+    if (n) {
+      tc.innerHTML = `<div class="small muted">${doneToday ? doneToday + ' done today · ' : ''}Up next · ${esc(n.series.title)}</div>
+        <h2 style="margin:4px 0 8px">${esc(n.sess.title)}</h2>
+        <p class="muted small">Session ${n.idx + 1} of ${n.series.sessions.length} · about 5 minutes</p>
+        <button class="btn primary block" onclick="openSession('${n.sess.id}')">Start session</button>`;
+    } else {
+      tc.innerHTML = `<h2 style="margin:0 0 8px">You've finished every session</h2><p class="muted small">Revisit any of them in Learn, or retake the assessment to see how far you've come.</p>
+        <button class="btn block" onclick="startAssess()">Retake assessment</button>`;
+    }
+  }
+  const v = store.get('values', {});
+  const vc = $('#valuesCard');
+  if (v.month || (v.values && v.values.length)) {
+    vc.innerHTML = `${v.month ? `<div class="small muted">Virtue of the month</div><div style="font-size:22px;font-weight:700;color:var(--blue);margin-bottom:8px">${esc(v.month)}</div>` : ''}
+      ${v.values && v.values.length ? `<div class="small muted">My values</div><div style="margin-top:4px">${v.values.map(esc).join(' · ')}</div>` : ''}
+      ${v.eulogyK ? `<p class="small muted" style="margin:10px 0 0">"${esc(v.eulogyK)}"</p>` : ''}`;
+    vc.onclick = openValues; vc.style.cursor = 'pointer';
+  } else {
+    vc.innerHTML = `<b>Who do you want to be?</b><p class="small muted" style="margin:4px 0 10px">Pick your values and a virtue to work on. They'll show here as a daily reminder.</p><button class="btn sm" onclick="openValues()">Choose values</button>`;
+    vc.onclick = null;
+  }
+  const cis = store.get('checkins', []);
+  const last = cis[cis.length - 1];
+  $('#homeSub').textContent = last && last.ts > Date.now() - 6 * 3600e3
+    ? 'Last check-in: ' + (last.feelings.slice(0, 3).join(', ') || ('mood ' + last.mood + '/10')) + '.'
+    : 'A few minutes a day to become the man you want to be.';
+}
+
+// ---------- learn ----------
+function renderLearn() {
+  const done = store.get('done', {});
+  const order = planOrder();
+  const a = store.get('assess', null);
+  $('#seriesList').innerHTML = order.map((id, i) => {
+    const s = seriesById(id); if (!s) return '';
+    const d = s.sessions.filter(x => done[x.id]).length;
+    return `<button class="list-item" onclick="openSeries('${s.id}')">
+      <div class="num" style="font-size:18px;color:var(--accent)">${s.icon}</div>
+      <div class="grow"><b>${esc(s.title)}</b>${a && i === 0 ? ' <span class="tag c">Start here</span>' : ''}
+      <div class="small muted" style="margin:2px 0 6px">${esc(s.blurb)}</div>
+      <div class="bar"><i style="width:${d / s.sessions.length * 100}%"></i></div></div>
+      <div class="small muted">${d}/${s.sessions.length}</div></button>`;
+  }).join('');
+}
+let curSeries = null;
+function openSeries(id) { curSeries = id; go('series'); }
+function renderSeries() {
+  const s = seriesById(curSeries); const done = store.get('done', {});
+  $('#seriesBody').innerHTML = `<h1>${esc(s.title)}</h1><p class="muted">${esc(s.blurb)}</p>` +
+    s.sessions.map((x, i) => `<button class="list-item ${done[x.id] ? 'done' : ''}" onclick="openSession('${x.id}')">
+      <div class="num">${done[x.id] ? '✓' : i + 1}</div><div class="grow"><b>${esc(x.title)}</b></div><span class="muted">›</span></button>`).join('');
+}
+function findSession(id) {
+  for (const s of SERIES) { const i = s.sessions.findIndex(x => x.id === id); if (i >= 0) return { series: s, sess: s.sessions[i], idx: i }; }
+  return null;
+}
+function md(txt) {
+  const blocks = txt.trim().split(/\n\s*\n/);
+  return blocks.map(b => {
+    const lines = b.split('\n');
+    const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    if (lines.every(l => l.trim().startsWith('- '))) return '<ul>' + lines.map(l => '<li>' + bold(l.trim().slice(2)) + '</li>').join('') + '</ul>';
+    const head = lines.filter(l => !l.trim().startsWith('- ')), items = lines.filter(l => l.trim().startsWith('- '));
+    return '<p>' + bold(head.join(' ')) + '</p>' + (items.length ? '<ul>' + items.map(l => '<li>' + bold(l.trim().slice(2)) + '</li>').join('') + '</ul>' : '');
+  }).join('');
+}
+let curSess = null;
+function openSession(id) { curSess = id; curSeries = findSession(id).series.id; go('session'); }
+function renderSession() {
+  const f = findSession(curSess); const done = store.get('done', {});
+  const refl = store.get('reflect', {})[curSess] || '';
+  $('#sessProg').textContent = f.series.title + ' · ' + (f.idx + 1) + '/' + f.series.sessions.length;
+  $('#sessBack').onclick = () => go(prevScreen === 'home' ? 'home' : 'series');
+  $('#sessBody').innerHTML = `<h1 style="font-size:25px">${esc(f.sess.title)}</h1>
+    <div class="body" style="margin-top:14px">${md(f.sess.body)}</div>
+    <div class="callout"><b>Reflect</b><p style="margin:6px 0 10px">${esc(f.sess.reflect)}</p>
+      <textarea id="reflIn" placeholder="Your answer (saved to your journal)">${esc(refl)}</textarea></div>
+    <div class="callout" style="border-color:var(--blue)"><b>Try it</b><p style="margin:6px 0 0">${esc(f.sess.tryIt)}</p></div>
+    <button class="btn primary block" style="margin-top:18px" onclick="completeSession()">${done[curSess] ? 'Save & next' : 'Mark done'}</button>`;
+}
+function completeSession() {
+  const f = findSession(curSess);
+  const txt = ($('#reflIn').value || '').trim();
+  const refl = store.get('reflect', {});
+  if (txt) {
+    const j = store.get('journal', []);
+    const key = 'sess:' + curSess;
+    const existing = j.find(e => e.src === key);
+    const body = f.sess.reflect + '\n\n' + txt;
+    if (existing) { existing.text = body; existing.edited = Date.now(); }
+    else j.push({ id: uid(), ts: Date.now(), text: body, feelings: [], couns: false, src: key, title: f.sess.title });
+    store.set('journal', j);
+  }
+  refl[curSess] = txt; store.set('reflect', refl);
+  const done = store.get('done', {});
+  const first = !done[curSess];
+  if (first) { done[curSess] = todayISO(); store.set('done', done); }
+  const n = nextSession();
+  Sheet.open(first ? 'Session done' : 'Saved', `<p>${first ? 'Nice work. ' : ''}Remember the "Try it" today.</p>${n ? `<p class="small muted">Next: ${esc(n.sess.title)}</p>` : '<p class="small muted">That was the last one in your plan.</p>'}`,
+    [ ...(n ? [{ label: 'Next session', style: 'primary', run: () => openSession(n.sess.id) }] : []),
+      { label: 'Done for now', run: () => go('home') } ]);
+}
+
+// ---------- feelings picker ----------
+function feelPicker(container, selected) {
+  const sel = new Set(selected || []);
+  const el = typeof container === 'string' ? $(container) : container;
+  el.innerHTML = Object.entries(FEELINGS).map(([g, arr]) =>
+    `<div class="group-name">${esc(g)}</div><div class="chips">${arr.map(f => `<button class="chip ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}">${esc(f)}</button>`).join('')}</div>`).join('');
+  el.onclick = e => { const c = e.target.closest('.chip'); if (!c) return; c.classList.toggle('on'); };
+  return () => Array.from(el.querySelectorAll('.chip.on')).map(c => c.dataset.f);
+}
+
+// ---------- check in ----------
+let getCiFeel = null;
+function openCheckin() { go('checkin'); }
+function renderCheckin() {
+  $('#mood').value = 5; $('#moodVal').textContent = 5; $('#energy').value = 5; $('#enVal').textContent = 5; $('#ciNote').value = '';
+  getCiFeel = feelPicker('#ciFeel', []);
+  renderCiHist();
+}
+function renderCiHist() {
+  const cis = store.get('checkins', []);
+  if (!cis.length) { $('#ciHist').innerHTML = '<p class="muted small">Your check-ins will show here. Patterns show up after a week or two.</p>'; return; }
+  const last = cis.slice(-21);
+  const counts = {};
+  cis.slice(-30).forEach(c => c.feelings.forEach(f => counts[f] = (counts[f] || 0) + 1));
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $('#ciHist').innerHTML = `<div class="card"><div class="small muted">Mood, last ${last.length} check-ins</div>
+    <div class="spark">${last.map(c => `<i style="height:${c.mood * 10}%" title="${c.mood}"></i>`).join('')}</div>
+    ${top.length ? `<div class="small muted" style="margin-top:8px">Most common feelings (last 30)</div><div class="chips" style="margin-top:6px">${top.map(([f, n]) => `<span class="tag">${esc(f)} · ${n}</span>`).join('')}</div>` : ''}</div>` +
+    cis.slice(-30).reverse().map(c => `<div class="entry" style="cursor:default"><div class="meta"><span>${fmtDate(c.ts)} ${fmtTime(c.ts)}</span><span>Mood ${c.mood}</span><span>Energy ${c.energy}</span></div>
+      ${c.feelings.length ? `<div>${c.feelings.map(esc).join(', ')}</div>` : ''}${c.note ? `<div class="small muted" style="margin-top:4px;white-space:pre-wrap">${esc(c.note)}</div>` : ''}</div>`).join('');
+}
+function saveCheckin() {
+  const cis = store.get('checkins', []);
+  const c = { ts: Date.now(), mood: +$('#mood').value, energy: +$('#energy').value, feelings: getCiFeel(), note: $('#ciNote').value.trim() };
+  cis.push(c); store.set('checkins', cis);
+  const hard = c.mood <= 2;
+  Sheet.open('Checked in', hard
+    ? '<p>That sounds like a rough spot. Want to write it out, breathe, or talk to someone?</p>'
+    : `<p>${c.feelings.length ? 'You named ' + c.feelings.length + ' feeling' + (c.feelings.length > 1 ? 's' : '') + '. That\'s the skill.' : 'Saved.'}</p>`,
+    hard ? [ { label: 'Write it out', style: 'primary', run: () => newEntry() }, { label: 'Breathe', run: () => openBreathe() }, { label: 'Need help now?', style: 'danger', run: () => { setTimeout(showHelp, 220); } }, { label: 'Close', style: 'ghost', run: () => renderCheckin() } ]
+         : [ { label: 'Write about it', style: 'primary', run: () => newEntry('', c.feelings) }, { label: 'Done', run: () => go('home') } ]);
+}
+
+// ---------- journal ----------
+let jFilter = 'all', curEntry = null, getEFeel = null, promptIdx = Math.floor(Math.random() * PROMPTS.length);
+function renderJournal() {
+  const filters = [['all', 'All'], ['couns', 'For counseling'], ['sess', 'Session reflections']];
+  $('#jFilter').innerHTML = filters.map(([k, l]) => `<button class="chip ${jFilter === k ? 'on' : ''}" onclick="jFilter='${k}';renderJournal()">${l}</button>`).join('');
+  let j = store.get('journal', []).slice().reverse();
+  if (jFilter === 'couns') j = j.filter(e => e.couns);
+  if (jFilter === 'sess') j = j.filter(e => e.src);
+  $('#jList').innerHTML = j.length ? j.map(e => `<div class="entry" onclick="openEntry('${e.id}')">
+      <div class="meta"><span>${fmtDate(e.ts)}</span>${e.couns ? '<span class="tag c">counseling</span>' : ''}${e.src ? '<span class="tag">session</span>' : ''}${e.rewrite ? '<span class="tag">rewrite</span>' : ''}</div>
+      ${e.title ? `<b>${esc(e.title)}</b>` : ''}<div class="txt">${esc(e.text)}</div>
+      ${e.feelings && e.feelings.length ? `<div class="small muted" style="margin-top:6px">${e.feelings.map(esc).join(', ')}</div>` : ''}</div>`).join('')
+    : '<p class="muted">Nothing here yet. Ten minutes in the evening is plenty: what happened, how you felt about it, what you\'re questioning.</p>';
+}
+function newEntry(text, feelings) {
+  curEntry = { id: uid(), ts: Date.now(), text: text || '', feelings: feelings || [], couns: false, isNew: true };
+  go('entry');
+}
+function openEntry(id) { const e = store.get('journal', []).find(x => x.id === id); if (!e) return; curEntry = Object.assign({}, e); go('entry'); }
+function nextPrompt() { promptIdx = (promptIdx + 1) % PROMPTS.length; $('#ePrompt').textContent = PROMPTS[promptIdx]; }
+function renderEntry() {
+  $('#ePrompt').textContent = curEntry.title || PROMPTS[promptIdx];
+  $('#eText').value = curEntry.text;
+  getEFeel = feelPicker('#eFeel', curEntry.feelings);
+  $('#eCouns').classList.toggle('on', !!curEntry.couns);
+  $('#eDel').classList.toggle('hidden', !!curEntry.isNew);
+  $('#entryBack').onclick = () => { if (dirtyEntry()) { Sheet.open('Save this entry?', '', [ { label: 'Save', style: 'primary', run: () => saveEntry() }, { label: 'Discard', style: 'danger', run: () => go('journal') }, { label: 'Keep writing', style: 'ghost' } ]); } else go('journal'); };
+  $('#eThinkBox').innerHTML = curEntry.rewrite ? `<div class="callout"><b>Balanced rewrite</b>${curEntry.errors && curEntry.errors.length ? `<div class="small muted" style="margin:4px 0">Spotted: ${curEntry.errors.map(id => (THINKING_ERRORS.find(t => t.id === id) || {}).name).join(', ')}</div>` : ''}<p style="margin:6px 0 0;white-space:pre-wrap">${esc(curEntry.rewrite)}</p></div>` : '';
+}
+function dirtyEntry() { return $('#eText').value !== curEntry.text || JSON.stringify(getEFeel()) !== JSON.stringify(curEntry.feelings) || $('#eCouns').classList.contains('on') !== !!curEntry.couns; }
+function collectEntry() { curEntry.text = $('#eText').value; curEntry.feelings = getEFeel(); curEntry.couns = $('#eCouns').classList.contains('on'); if (!curEntry.title && curEntry.isNew && curEntry.text.trim() && !curEntry.prompt) curEntry.prompt = $('#ePrompt').textContent; }
+function saveEntry(stay) {
+  collectEntry();
+  if (!curEntry.text.trim()) { Sheet.open('Nothing to save', '<p>Write something first, even one line.</p>'); return false; }
+  const j = store.get('journal', []);
+  const i = j.findIndex(x => x.id === curEntry.id);
+  const rec = Object.assign({}, curEntry); delete rec.isNew;
+  if (i >= 0) { rec.edited = Date.now(); j[i] = rec; } else j.push(rec);
+  store.set('journal', j);
+  curEntry.isNew = false;
+  if (!stay) go('journal');
+  return true;
+}
+function deleteEntry() {
+  Sheet.open('Delete this entry?', '<p>This can\'t be undone.</p>', [ { label: 'Delete', style: 'danger', run: () => { store.set('journal', store.get('journal', []).filter(x => x.id !== curEntry.id)); go('journal'); } }, { label: 'Cancel', style: 'ghost' } ]);
+}
+function checkThinking() {
+  collectEntry();
+  if (!curEntry.text.trim()) { Sheet.open('Write first', '<p>Write about what\'s bothering you, then check the thinking.</p>'); return; }
+  if (!saveEntry(true)) return;
+  go('think');
+}
+function renderThink() {
+  $('#tEntry').textContent = curEntry.text;
+  const sel = new Set(curEntry.errors || []);
+  $('#tList').innerHTML = THINKING_ERRORS.map(t => `<button class="list-item ${sel.has(t.id) ? 'done' : ''}" data-te="${t.id}" style="padding:10px 12px"><div class="num">${sel.has(t.id) ? '✓' : ''}</div><div class="grow"><b>${esc(t.name)}</b><div class="small muted">${esc(t.d)}</div></div></button>`).join('');
+  $('#tList').onclick = e => { const b = e.target.closest('[data-te]'); if (!b) return; b.classList.toggle('done'); b.querySelector('.num').textContent = b.classList.contains('done') ? '✓' : ''; };
+  $('#tRewrite').value = curEntry.rewrite || '';
+}
+function saveThinking() {
+  curEntry.errors = $$('#tList .done').map(b => b.dataset.te);
+  curEntry.rewrite = $('#tRewrite').value.trim();
+  const j = store.get('journal', []); const i = j.findIndex(x => x.id === curEntry.id);
+  if (i >= 0) { j[i].errors = curEntry.errors; j[i].rewrite = curEntry.rewrite; store.set('journal', j); }
+  go('entry');
+}
+
+// ---------- breathe ----------
+const BMODES = { long: { name: 'Long exhale', steps: [['Breathe in', 4, 1], ['Breathe out', 7, .55]], rounds: 8 },
+                 box: { name: 'Box', steps: [['Breathe in', 4, 1], ['Hold', 4, 1], ['Breathe out', 4, .55], ['Hold', 4, .55]], rounds: 6 },
+                 sigh: { name: 'Sigh', steps: [['Inhale', 2, .85], ['Inhale again', 1, 1], ['Long exhale', 6, .55]], rounds: 5 } };
+let bMode = 'long', bTimer = null, bRunning = false;
+function openBreathe() { const from = current; go('breathe'); $('#breatheBack').onclick = () => go(from === 'breathe' ? 'tools' : from); }
+function renderBreathe() {
+  $('#breathModes').innerHTML = Object.entries(BMODES).map(([k, m]) => `<button class="chip ${bMode === k ? 'on' : ''}" onclick="if(!bRunning){bMode='${k}';renderBreathe()}">${m.name}</button>`).join('');
+  if (!bRunning) { $('#breathLabel').textContent = 'Tap start'; $('#breathRounds').textContent = BMODES[bMode].rounds + ' rounds · about ' + Math.round(BMODES[bMode].rounds * BMODES[bMode].steps.reduce((a, s) => a + s[1], 0) / 60 * 10) / 10 + ' min'; }
+}
+function toggleBreath() { bRunning ? stopBreath() : startBreath(); }
+function startBreath() {
+  bRunning = true; $('#breathBtn').textContent = 'Stop';
+  const m = BMODES[bMode]; let round = 0, step = 0;
+  const c = $('#circle');
+  const tick = () => {
+    if (!bRunning) return;
+    if (step >= m.steps.length) { step = 0; round++; }
+    if (round >= m.rounds) { stopBreath(); $('#breathLabel').textContent = 'Done. How do you feel?'; return; }
+    const [label, secs, scale] = m.steps[step];
+    $('#breathLabel').textContent = label;
+    $('#breathRounds').textContent = 'Round ' + (round + 1) + ' of ' + m.rounds;
+    c.style.transitionDuration = secs + 's';
+    c.style.transform = 'scale(' + scale + ')';
+    step++;
+    bTimer = setTimeout(tick, secs * 1000);
+  };
+  tick();
+}
+function stopBreath() {
+  bRunning = false; clearTimeout(bTimer);
+  const b = $('#breathBtn'); if (b) b.textContent = 'Start';
+  const c = $('#circle'); if (c) { c.style.transitionDuration = '1s'; c.style.transform = 'scale(.55)'; }
+  const l = $('#breathLabel'); if (l) l.textContent = 'Tap start';
+}
+
+// ---------- sit with it ----------
+let sitMins = 5, sitLeft = 300, sitTimer = null, sitEnd = 0;
+function openSit() { go('sit'); }
+function renderSit() {
+  $('#sitDurs').innerHTML = [3, 5, 10].map(m => `<button class="chip ${sitMins === m ? 'on' : ''}" onclick="if(!sitTimer){sitMins=${m};sitLeft=${m * 60};renderSit()}">${m} min</button>`).join('');
+  if (!sitTimer) { sitLeft = sitMins * 60; $('#sitBtn').textContent = 'Start'; }
+  $('#sitTimer').textContent = Math.floor(sitLeft / 60) + ':' + String(sitLeft % 60).padStart(2, '0');
+  $('#sitDone').classList.add('hidden');
+}
+function toggleSit() {
+  if (sitTimer) { clearInterval(sitTimer); sitTimer = null; renderSit(); return; }
+  sitEnd = Date.now() + sitMins * 60000; $('#sitBtn').textContent = 'Stop';
+  sitTimer = setInterval(() => {
+    sitLeft = Math.max(0, Math.round((sitEnd - Date.now()) / 1000));
+    $('#sitTimer').textContent = Math.floor(sitLeft / 60) + ':' + String(sitLeft % 60).padStart(2, '0');
+    if (sitLeft <= 0) { clearInterval(sitTimer); sitTimer = null; $('#sitBtn').textContent = 'Again'; $('#sitDone').classList.remove('hidden'); try { navigator.vibrate && navigator.vibrate(300); } catch (e) {} }
+  }, 500);
+}
+
+// ---------- heated ----------
+const DEFAULT_TIMEOUT = '"Okay. I want to have this conversation. I need 20 minutes to calm down. I love you, I\'m not going anywhere. We\'ll come back to this at ___ and figure it out."';
+function renderHeated() { $('#timeoutScript').textContent = store.get('timeout', DEFAULT_TIMEOUT); }
+function editTimeout() {
+  Sheet.open('My timeout script', `<textarea id="toIn" style="min-height:140px">${esc(store.get('timeout', DEFAULT_TIMEOUT))}</textarea>`,
+    [ { label: 'Save', style: 'primary', run: () => { store.set('timeout', $('#toIn').value.trim() || DEFAULT_TIMEOUT); renderHeated(); } },
+      { label: 'Reset to default', run: () => { store.del('timeout'); renderHeated(); } }, { label: 'Cancel', style: 'ghost' } ]);
+}
+
+// ---------- talk prep ----------
+let getPFeel = null, pNeedSel = new Set();
+function openPrep() { go('prep'); }
+function renderPrep() {
+  ['#pWhat', '#pUnder', '#pAsk', '#pOwn'].forEach(s => $(s).value = ''); $('#pOut').innerHTML = '';
+  getPFeel = feelPicker('#pFeel', []);
+  pNeedSel = new Set();
+  $('#pNeeds').innerHTML = NEEDS.map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+  $('#pNeeds').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; c.classList.toggle('on'); c.classList.contains('on') ? pNeedSel.add(c.dataset.n) : pNeedSel.delete(c.dataset.n); };
+}
+const joinList = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function buildPrep() {
+  const what = $('#pWhat').value.trim(), feels = getPFeel().map(f => f.toLowerCase()), needs = [...pNeedSel].map(n => n.toLowerCase()), ask = $('#pAsk').value.trim(), own = $('#pOwn').value.trim(), under = $('#pUnder').value.trim();
+  if (!what || !feels.length || !ask) { Sheet.open('Almost there', '<p>Fill in what happened, at least one feeling, and your request.</p>'); return; }
+  const warn = /\b(always|never)\b/i.test(what + ' ' + ask) ? '<p class="small" style="color:var(--err)">Heads up: "always" or "never" slipped in. Try describing a specific time instead.</p>' : '';
+  const lines = [
+    '"I\'d like to talk about something. Is now a good time?"',
+    '',
+    `"${what.replace(/^when\s+/i, 'When ').replace(/[.!]$/, '')}${/^when/i.test(what) ? ',' : ' — when that happens,'} I feel ${joinList(feels)}."`,
+    under ? `"I think what's really underneath it for me is: ${under.replace(/[.!]$/, '')}."` : null,
+    needs.length ? `"What I need is ${joinList(needs)}."` : null,
+    `"Would you be willing to ${ask.replace(/^(would you be willing to|could you|can you)\s*/i, '').replace(/[?.!]$/, '')}?"`,
+    own ? `"And on my side: ${own.replace(/[.!]$/, '')}."` : null,
+    '',
+    'Then listen: "What do you think? Did I get anything wrong?"'
+  ].filter(l => l !== null);
+  const script = lines.join('\n');
+  $('#pOut').innerHTML = `<div class="card"><h3 style="margin-top:0">Your script</h3>${warn}<div class="script">${esc(script)}</div>
+    <div class="row" style="margin-top:12px"><button class="btn primary sm" onclick="saveScript('prep')">Save</button><button class="btn sm" onclick="copyText()">Copy</button></div></div>`;
+  window._lastScript = { kind: 'Talk prep', text: script, what };
+  $('#pOut').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ---------- repair ----------
+let getRFeel = null;
+function openRepair() { go('repair'); }
+function renderRepair() { $('#rDid').value = ''; $('#rChange').value = ''; $('#rOut').innerHTML = ''; getRFeel = feelPicker('#rFeel', []); }
+function buildRepair() {
+  const did = $('#rDid').value.trim().replace(/[.!]$/, ''), feels = getRFeel().map(f => f.toLowerCase()), change = $('#rChange').value.trim().replace(/[.!]$/, '');
+  if (!did) { Sheet.open('Almost there', '<p>Start with what you did, specifically.</p>'); return; }
+  const didTxt = did.replace(/^i\s+/i, '');
+  const script = [
+    `"I'm sorry I ${didTxt}."`,
+    feels.length ? `"I can see how that would make you feel ${joinList(feels)}. That makes sense."` : '"I can see how that landed on you."',
+    '"That\'s on me."',
+    change ? `"Next time I'm going to ${change.replace(/^(next time\s*)?(i'll|i will|i'm going to)\s*/i, '')}."` : '',
+    '"Is there anything else about it you want me to understand? What would help right now?"'
+  ].filter(Boolean).join('\n');
+  $('#rOut').innerHTML = `<div class="card"><h3 style="margin-top:0">Your repair</h3><div class="script">${esc(script)}</div>
+    <p class="small muted" style="margin-top:10px">Then stop and listen. Don't add a "but" or your side yet; there'll be time for that later.</p>
+    <div class="row" style="margin-top:8px"><button class="btn primary sm" onclick="saveScript('repair')">Save</button><button class="btn sm" onclick="copyText()">Copy</button></div></div>`;
+  window._lastScript = { kind: 'Repair', text: script, what: did };
+  $('#rOut').scrollIntoView({ behavior: 'smooth' });
+}
+function saveScript() {
+  const s = window._lastScript; if (!s) return;
+  const all = store.get('scripts', []); all.push({ id: uid(), ts: Date.now(), kind: s.kind, text: s.text, what: s.what }); store.set('scripts', all);
+  Sheet.open('Saved', '<p>Find it under Tools › Saved scripts.</p>');
+}
+function copyText() {
+  const s = window._lastScript; if (!s) return;
+  try { navigator.clipboard.writeText(s.text).then(() => Sheet.open('Copied', '')); } catch (e) { Sheet.open('Couldn\'t copy', ''); }
+}
+function renderSaved() {
+  const all = store.get('scripts', []).slice().reverse();
+  $('#savedList').innerHTML = all.length ? all.map(s => `<div class="card"><div class="row spread"><span class="tag">${esc(s.kind)}</span><span class="small muted">${fmtDate(s.ts)}</span></div>
+    <div class="script" style="margin-top:10px">${esc(s.text)}</div><button class="btn sm danger" style="margin-top:10px" onclick="delScript('${s.id}')">Delete</button></div>`).join('')
+    : '<p class="muted">Scripts you save from Talk prep and Repair show up here.</p>';
+}
+function delScript(id) { Sheet.open('Delete this script?', '', [ { label: 'Delete', style: 'danger', run: () => { store.set('scripts', store.get('scripts', []).filter(s => s.id !== id)); renderSaved(); } }, { label: 'Cancel', style: 'ghost' } ]); }
+
+// ---------- values ----------
+let vState = null;
+function openValues() { go('values'); }
+function renderValues() {
+  const v = store.get('values', {});
+  vState = { values: new Set(v.values || []), virtues: new Set(v.virtues || []), month: v.month || '' };
+  const draw = () => {
+    $('#vVals').innerHTML = VALUES.map(x => `<button class="chip ${vState.values.has(x) ? 'on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+    $('#vVirt').innerHTML = VIRTUES.map(x => `<button class="chip star ${vState.month === x ? 'on' : vState.virtues.has(x) ? 'on' : ''}" style="${vState.virtues.has(x) && vState.month !== x ? 'background:var(--accent);border-color:var(--accent);color:var(--accent-ink)' : ''}" data-x="${esc(x)}">${esc(x)}</button>`).join('');
+  };
+  draw();
+  $('#vVals').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const x = c.dataset.v;
+    if (vState.values.has(x)) vState.values.delete(x); else { if (vState.values.size >= 5) { Sheet.open('Top five only', '<p>Unselect one first. Picking only five is the point.</p>'); return; } vState.values.add(x); } draw(); };
+  $('#vVirt').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const x = c.dataset.x;
+    if (!vState.virtues.has(x)) { if (vState.virtues.size >= 3) { Sheet.open('Three at most', '<p>Unselect one first.</p>'); return; } vState.virtues.add(x); }
+    else if (vState.month !== x) vState.month = x;
+    else { vState.virtues.delete(x); vState.month = ''; }
+    draw(); };
+  $('#euW').value = v.eulogyW || ''; $('#euK').value = v.eulogyK || ''; $('#euF').value = v.eulogyF || '';
+}
+function saveValues() {
+  store.set('values', { values: [...vState.values], virtues: [...vState.virtues], month: vState.month, eulogyW: $('#euW').value.trim(), eulogyK: $('#euK').value.trim(), eulogyF: $('#euF').value.trim() });
+  Sheet.open('Saved', '<p>Your values and virtue of the month now show on the home screen.</p>', [ { label: 'Go home', style: 'primary', run: () => go('home') }, { label: 'Stay here', style: 'ghost' } ]);
+}
+
+// ---------- needs ----------
+function openNeeds() { go('needs'); }
+function renderNeeds() {
+  const n = store.get('needs', {});
+  $('#needsList').innerHTML = NEEDS.map(name => { const r = (n[name] || {}).r || 0, s = (n[name] || {}).star;
+    return `<div class="needs-row" data-need="${esc(name)}"><button class="starbtn ${s ? 'on' : ''}" data-star>★</button><div style="flex:1;font-size:15px">${esc(name)}</div>
+      <div class="dots">${[1,2,3,4,5].map(k => `<button class="${r === k ? 'on' : ''}" data-r="${k}">${k}</button>`).join('')}</div></div>`; }).join('');
+  $('#needsList').onclick = e => {
+    const row = e.target.closest('.needs-row'); if (!row) return; const name = row.dataset.need; const n = store.get('needs', {}); n[name] = n[name] || {};
+    if (e.target.closest('[data-star]')) {
+      const starred = Object.values(n).filter(x => x.star).length;
+      if (!n[name].star && starred >= 3) { Sheet.open('Top three', '<p>Unstar one first.</p>'); return; }
+      n[name].star = !n[name].star;
+    } else if (e.target.dataset.r) n[name].r = +e.target.dataset.r; else return;
+    store.set('needs', n); renderNeeds();
+  };
+  $('#needsNote').value = store.get('needsNote', '');
+}
+function saveNeedsNote() { store.set('needsNote', $('#needsNote').value); Sheet.open('Saved', '<p>Use Talk prep when you\'re ready to turn one into a request.</p>', [ { label: 'Open Talk prep', style: 'primary', run: () => openPrep() }, { label: 'Close', style: 'ghost' } ]); }
+
+// ---------- chat ----------
+const MODEL = 'claude-sonnet-5-5';
+function chatSystem() {
+  let s = `You are a steady, warm, direct coach inside "Steady", a personal self-help app for a man who wants to grow as a husband, father and person. He is in counseling and uses tools like naming feelings, timeouts, fair-fight rules, the behavior-change request ("When ___ happens I feel ___. Would you be willing to ___?"), repair/apology, CBT thinking-error checks and values work.
+
+How to respond:
+- Be brief and conversational (usually under 150 words). One or two questions at a time.
+- Help him name feelings precisely, find the softer feeling under anger, get clear on his needs, and turn complaints into specific requests.
+- Be honest, not a yes-man. Validate his feelings and his side, and also gently help him see his wife's likely perspective and his own part. Don't take sides or diagnose anyone.
+- Offer concrete next steps and point to the app's tools when they fit (Heated? card, Breathe, Talk prep, Repair, Journal, Check my thinking).
+- You are not a therapist and don't replace his counselor; suggest bringing big themes to counseling.
+- If he mentions thoughts of suicide, self-harm, harming someone, or abuse, respond with care, encourage him to call or text 988 (US) or 911 for emergencies right now, and stay supportive.`;
+  if (store.get('chatCtx', false)) {
+    const v = store.get('values', {}), n = store.get('needs', {});
+    const star = Object.entries(n).filter(([k, x]) => x.star).map(([k]) => k);
+    const low = Object.entries(n).filter(([k, x]) => x.r && x.r <= 2).map(([k]) => k);
+    s += `\n\nContext he chose to share: values: ${(v.values || []).join(', ') || 'not set'}; virtue he's working on: ${v.month || 'not set'}; top needs: ${star.join(', ') || 'not set'}; needs feeling least met: ${low.join(', ') || 'not set'}.`;
+  }
+  return s;
+}
+function showKeySetup(force) { const has = !!store.get('key', ''); $('#chatSetup').classList.toggle('hidden', has && !force); $('#chatMain').classList.toggle('hidden', !has || !!force); if (force) $('#keyIn').value = ''; }
+function renderChat() { showKeySetup(false); renderMsgs(); }
+function renderMsgs() {
+  const m = store.get('chat', []);
+  $('#msgs').innerHTML = m.length ? m.map(x => `<div class="msg ${x.role === 'user' ? 'u' : 'a'}">${esc(x.content)}</div>`).join('')
+    : '<div class="msg a">What\'s on your mind? You can start with how you\'re feeling, something that happened, or a conversation you need to have.</div>';
+}
+function saveKey() {
+  const k = $('#keyIn').value.trim();
+  if (!/^sk-ant-/.test(k)) { Sheet.open('That doesn\'t look right', '<p>Anthropic keys start with "sk-ant-". Create one at console.anthropic.com → API keys.</p>'); return; }
+  store.set('key', k); showKeySetup(false); renderMsgs();
+}
+let chatBusy = false;
+async function sendChat() {
+  const inp = $('#chatIn'); const text = inp.value.trim(); if (!text || chatBusy) return;
+  const m = store.get('chat', []); m.push({ role: 'user', content: text, ts: Date.now() }); store.set('chat', m);
+  inp.value = ''; renderMsgs();
+  chatBusy = true; $('#chatSend').disabled = true;
+  const typing = document.createElement('div'); typing.className = 'msg a muted'; typing.textContent = '…'; $('#msgs').appendChild(typing);
+  typing.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  try {
+    const hist = m.slice(-24).map(x => ({ role: x.role, content: x.content }));
+    while (hist.length && hist[0].role !== 'user') hist.shift();
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': store.get('key', ''), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: MODEL, max_tokens: 1024, system: chatSystem(), messages: hist })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+    const reply = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim() || '(no reply)';
+    const m2 = store.get('chat', []); m2.push({ role: 'assistant', content: reply, ts: Date.now() }); store.set('chat', m2);
+  } catch (e) {
+    Sheet.open('Couldn\'t reach the coach', `<p class="small">${esc(e.message || e)}</p><p class="small muted">Check your connection and API key (More › Talk it through: API key). Your message is saved.</p>`);
+  }
+  chatBusy = false; $('#chatSend').disabled = false; renderMsgs();
+  const last = $('#msgs').lastElementChild; if (last) last.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+function chatMenu() {
+  const ctx = store.get('chatCtx', false);
+  Sheet.open('Talk it through', `<p class="small muted">"Share my values & needs" sends your chosen values, virtue and needs ratings along with your messages so the coach knows what matters to you. Journal entries are never sent.</p>`, [
+    { label: (ctx ? '✓ ' : '') + 'Share my values & needs', run: () => { store.set('chatCtx', !ctx); setTimeout(chatMenu, 200); } },
+    { label: 'Save this chat to Journal', run: () => { const m = store.get('chat', []); if (!m.length) return; const j = store.get('journal', []); j.push({ id: uid(), ts: Date.now(), title: 'Talk it through', text: m.map(x => (x.role === 'user' ? 'Me: ' : 'Coach: ') + x.content).join('\n\n'), feelings: [], couns: false }); store.set('journal', j); setTimeout(() => Sheet.open('Saved to Journal', ''), 200); } },
+    { label: 'Clear chat', style: 'danger', run: () => { store.set('chat', []); renderMsgs(); } },
+    { label: 'Change API key', run: () => showKeySetup(true) },
+    { label: 'Close', style: 'ghost' } ]);
+}
+
+// ---------- data ----------
+function exportData() {
+  const out = { app: 'steady', version: APP_VERSION, exported: new Date().toISOString(), data: {} };
+  store.keys().forEach(k => { if (k !== 'key') out.data['st.' + k] = store.get(k); });
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'steady-backup-' + todayISO() + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  Sheet.open('Backup ready', '<p class="small">Heads up: this backup file is <b>not</b> encrypted. Keep it somewhere private. Your API key isn\'t included.</p>');
+}
+function importData(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const o = JSON.parse(r.result); if (o.app !== 'steady' || !o.data) throw new Error('Not a Steady backup');
+      Sheet.open('Restore this backup?', `<p class="small">From ${esc(o.exported)}. This replaces what's on this phone now.</p>`, [
+        { label: 'Restore', style: 'primary', run: () => { const key = store.get('key', ''); store.keys().forEach(k => store.del(k)); Object.entries(o.data).forEach(([k, v]) => store.set(k.replace(/^st\./, ''), v)); if (key) store.set('key', key); go('home'); } },
+        { label: 'Cancel', style: 'ghost' } ]);
+    } catch (e) { Sheet.open('Couldn\'t read that file', '<p class="small">' + esc(e.message) + '</p>'); }
+    inp.value = '';
+  };
+  r.readAsText(f);
+}
+function deleteAll() {
+  Sheet.open('Delete everything?', '<p>All check-ins, journal entries, scripts, values, progress, chat, your API key and your passcode will be erased from this phone. This can\'t be undone.</p><p class="small muted">Consider exporting a backup first.</p>', [
+    { label: 'Delete everything', style: 'danger', run: () => { raw.allKeys().forEach(k => localStorage.removeItem(k)); CACHE = null; DEK = null; DEKraw = null; current = 'home'; showSetup(); } },
+    { label: 'Cancel', style: 'ghost' } ]);
+}
+function renderMore() { renderSecurity(); }
+
+// ---------- update check ----------
+async function checkForUpdate() {
+  try {
+    const res = await fetch(location.origin + location.pathname, { cache: 'reload' });
+    const txt = await res.text();
+    const m = txt.match(/const APP_VERSION = '([^']+)'/);
+    if (m && m[1] !== APP_VERSION) Sheet.open('Update ready', `<p>A new version of Steady (v${esc(m[1])}) is available.</p>`, [ { label: 'Update now', style: 'primary', run: () => location.reload() }, { label: 'Later', style: 'ghost' } ]);
+  } catch (e) {}
+}
+
+const RENDER = { more: renderMore, home: renderHome, assess: renderAssess, learn: renderLearn, series: renderSeries, session: renderSession, checkin: renderCheckin, journal: renderJournal, entry: renderEntry, think: renderThink, breathe: renderBreathe, sit: renderSit, heated: renderHeated, prep: renderPrep, repair: renderRepair, saved: renderSaved, values: renderValues, needs: renderNeeds, chat: renderChat };
+
+$$('.appver').forEach(e => e.textContent = APP_VERSION);
+bootSecurity();
+checkForUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+
+</script>
+</body>
+</html>
